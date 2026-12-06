@@ -266,10 +266,11 @@ async function fetchArchiveDirect(
       via: "direct",
       message: error instanceof Error ? error.message : "network error",
     });
+    // A CORS-less 429 challenge surfaces here as a network error, so treat it as one.
     return {
       status: 0,
       html: "",
-      captcha: false,
+      captcha: true,
       challengeUrl,
       via: "direct",
     };
