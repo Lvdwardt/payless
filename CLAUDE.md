@@ -38,7 +38,7 @@ committed to the deploy branch directly. Don't force it — merge that commit in
 | Target | Watches | Deploys |
 |---|---|---|
 | Vercel | `main` | The PWA. `VITE_ARCHIVE_PROXY_URL` is build-time — changing it needs a redeploy. |
-| Scaleway Dedibox (`cruisello-box`) | `deploy/archive-proxy` (polled every 2 min) | `/opt/payless-archive-proxy` — the proxy + Chromium + gated noVNC. |
+| Private server | `deploy/archive-proxy` (polled every 2 min) | `/opt/payless-archive-proxy` — the proxy + Chromium + gated noVNC. |
 
 ## Where things are
 

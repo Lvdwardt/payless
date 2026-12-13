@@ -44,21 +44,16 @@ whole model: one shared jar, warmed by one solve, used by every device.
 window opens on your screen; solve the checkbox, the article loads. Cookie jar is
 in-memory unless `COOKIE_STORE_PATH` is set.
 
-## Production (Scaleway Dedibox, plain compose)
+## Production
 
-Runs on the cruisello Dedibox (`ssh cruisello-box`, 51.158.156.34) since
-2026-12-13, as a plain compose project next to the box's other apps. It is not a
-Coolify resource; the box's Coolify Traefik (`coolify-proxy`) only routes to it.
+Runs as a plain compose project on a private server, routed by that server's
+Traefik with a Let's Encrypt certificate, behind Cloudflare. Host details live in
+the owner's private notes, not in this public repo.
 
-- `/opt/payless-archive-proxy/` (root-only): `src/` is a clone of
-  `deploy/archive-proxy`, `docker-compose.yml` builds `src/Dockerfile.archive-proxy`,
-  `.env` (600) holds `OPENAI_API_KEY` (only used with `AUDIO_SOLVE=1`).
-- Container `payless-archive-proxy` in `ops.slice`, capped at 1.5 GB / 2 CPUs,
-  on the `coolify` network. Traefik labels map `archive.fly-n.nl` → `8788` with
-  the `letsencrypt` resolver. Port 443 only accepts Cloudflare IPs.
-- Cookie jar: external volume `payless-archive-data` (`/data/cookies.json`).
-- DNS: `archive.fly-n.nl` A → 51.158.156.34, proxied, zone SSL mode `full`.
-  There is no `archive-vnc.*` record any more.
+- `/opt/payless-archive-proxy/`: `src/` is a clone of `deploy/archive-proxy`,
+  `docker-compose.yml` builds `src/Dockerfile.archive-proxy`, `.env` holds
+  secrets.
+- Cookie jar: volume `payless-archive-data` (`/data/cookies.json`).
 
 **Deploy.** Land the change on `main`, then fast-forward the release pointer:
 
