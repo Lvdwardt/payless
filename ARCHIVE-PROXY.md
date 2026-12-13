@@ -44,26 +44,34 @@ whole model: one shared jar, warmed by one solve, used by every device.
 window opens on your screen; solve the checkbox, the article loads. Cookie jar is
 in-memory unless `COOKIE_STORE_PATH` is set.
 
-## Production (VPS via Coolify)
+## Production
 
-Runs as its **own** Coolify resource — does not touch other services on the box.
+Runs as a plain compose project on a private server, routed by that server's
+Traefik with a Let's Encrypt certificate, behind Cloudflare. Host details live in
+the owner's private notes, not in this public repo.
 
-1. **New Resource → Docker Compose**, point at this repo + `docker-compose.archive-proxy.yml`,
-   branch **`deploy/archive-proxy`** (not `main` — see [CLAUDE.md](CLAUDE.md#branches--read-this-first)).
-2. **Env vars:** none required — `VNC_INTERNAL=1` is in the compose file. No
-   `VNC_PASSWORD`, no `PUBLIC_VNC_URL`.
-3. **One domain → one port** (Coolify issues TLS):
-   - `archive.fly-n.nl` → `8788` (proxy API **and** same-origin noVNC)
-   - Do **not** map `archive-vnc.*` — there is no separate VNC domain.
-4. **Deploy.** Land the change on `main`, then fast-forward the release pointer:
+- `/opt/payless-archive-proxy/`: `src/` is a clone of `deploy/archive-proxy`,
+  `docker-compose.yml` builds `src/Dockerfile.archive-proxy`, `.env` holds
+  secrets.
+- Cookie jar: volume `payless-archive-data` (`/data/cookies.json`).
 
-   ```bash
-   git push origin main:deploy/archive-proxy
-   ```
+**Deploy.** Land the change on `main`, then fast-forward the release pointer:
 
-   Coolify sees the branch move and rebuilds. Pushing to `main` alone only
-   redeploys the Vercel frontend — the VPS stays untouched (and its warm cookie
-   jar survives).
+```bash
+git push origin main:deploy/archive-proxy
+```
+
+`payless-archive-proxy-deploy.timer` runs `/opt/payless-archive-proxy/deploy.sh`
+every 2 minutes. When the branch moved, it resets `src/`, rebuilds and recreates
+the container (the running commit is the `payless.commit` label). Force a rebuild
+with `sudo /opt/payless-archive-proxy/deploy.sh --force`; logs are in
+`journalctl -u payless-archive-proxy-deploy`. Pushing to `main` alone only
+redeploys the Vercel frontend.
+
+If a new deploy answers with Coolify's "Site not available" 503 page, check
+`docker logs coolify-proxy` for `Cannot connect to the Docker daemon`: with
+`live-restore` on, a Docker daemon restart leaves Traefik on a dead socket and it
+stops seeing new containers. `docker restart coolify-proxy` fixes it.
 
 ### noVNC lockdown (no password, gated to Payless)
 

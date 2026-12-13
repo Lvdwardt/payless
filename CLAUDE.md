@@ -38,11 +38,11 @@ committed to the deploy branch directly. Don't force it — merge that commit in
 | Target | Watches | Deploys |
 |---|---|---|
 | Vercel | `main` | The PWA. `VITE_ARCHIVE_PROXY_URL` is build-time — changing it needs a redeploy. |
-| Coolify (VPS) | `deploy/archive-proxy` | `docker-compose.archive-proxy.yml` — the proxy + Chromium + gated noVNC. |
+| Private server | `deploy/archive-proxy` (polled every 2 min) | `/opt/payless-archive-proxy` — the proxy + Chromium + gated noVNC. |
 
 ## Where things are
 
-- `ARCHIVE-PROXY.md` — why the proxy exists, the warm-cookie model, endpoints, env vars, Coolify setup. Read it before touching `server/archive-proxy.ts`.
+- `ARCHIVE-PROXY.md` — why the proxy exists, the warm-cookie model, endpoints, env vars, production setup. Read it before touching `server/archive-proxy.ts`.
 - `.cursor/rules/project-conventions.mdc` — frontend conventions (TypeScript, Tailwind, shadcn/ui, PWA).
 - `plans/`, `tasks/` — design notes and runbooks.
 
