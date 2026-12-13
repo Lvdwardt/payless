@@ -119,7 +119,7 @@ export async function fetchArchivePage(
     });
   }
 
-  if (proxyUsable() && (await isProxyWarm())) {
+  if (proxyUsable()) {
     try {
       const result = await fetchViaProxy(targetUrl, challengeUrl);
       if (result.status >= 500 || isProxyErrorHtml(result.html)) {
@@ -156,7 +156,6 @@ function cacheIfContent(url: string, html: string) {
 async function buildProxySolveUrl(archiveTarget: string): Promise<string> {
   try {
     const sid = await ensureSession();
-    warmCheckedAt = 0;
     return `${PROXY_BASE}/solve?url=${encodeURIComponent(archiveTarget)}&sid=${encodeURIComponent(sid)}`;
   } catch {
     return buildDirectChallengeUrl(archiveTarget);
@@ -199,26 +198,6 @@ async function fetchViaProxy(
 
 function isProxyErrorHtml(html: string): boolean {
   return /^error code:\s*\d+/i.test(html.trim());
-}
-
-let warmCheckedAt = 0;
-let warmLastValue = false;
-
-/** Cached (60s) jar state so a cold proxy costs one /health call per minute. */
-async function isProxyWarm(): Promise<boolean> {
-  if (Date.now() < warmCheckedAt) return warmLastValue;
-  try {
-    const response = await fetch(`${PROXY_BASE}/health`, {
-      credentials: "include",
-    });
-    if (!response.ok) throw new Error(String(response.status));
-    const data = (await response.json()) as { warm?: boolean };
-    warmLastValue = Boolean(data.warm);
-  } catch {
-    warmLastValue = false;
-  }
-  warmCheckedAt = Date.now() + 60_000;
-  return warmLastValue;
 }
 
 function buildDirectChallengeUrl(targetUrl: string): string {
