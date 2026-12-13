@@ -88,9 +88,9 @@ VITE_ARCHIVE_PROXY_URL=https://archive.fly-n.nl
 ### Warm it once
 
 Open a paywalled article in the app → tap the CAPTCHA prompt → the solve page
-opens with the VPS browser embedded (noVNC) → tap the reCAPTCHA. The app's
+shows archive's own reCAPTCHA widget → tick it and pick the images. The app's
 silent-retry loop then loads the cleaned article. Every device stays warm until
-the `qki` cookie expires.
+the `cf_clearance` cookie expires.
 
 ## Endpoints
 
@@ -98,7 +98,9 @@ the `qki` cookie expires.
 |---|---|
 | `GET /session` | Issue a session id (`sid`). |
 | `GET /fetch?url=&sid=` | Fetch archive HTML via the jar. Returns `{status, captcha, html, challengeUrl}`. |
-| `GET /solve?url=&sid=` | Tiered solve page (auto → audio+input → noVNC). Drives reCAPTCHA server-side. |
+| `GET /solve?url=&sid=` | Native solve page: archive's reCAPTCHA widget, solved in the visitor's browser. |
+| `GET /solve?url=&sid=&mode=vnc` | Tiered server-side solve page (auto → audio+input → noVNC). |
+| `POST /solve-token?sid=` | Body `{url, token}` — posts the token to archive's `/cdn-cgi/l/chk_captcha` from the VPS and keeps the clearance cookie if `/fetch` then clears. |
 | `GET /solve-status?sid=` | Poll `idle\|solving\|awaiting-answer\|done\|error` + `mode` + `audioTs` + cookies + `warm`. |
 | `GET /solve-audio?sid=` | The captured reCAPTCHA audio clip (`audio/mpeg`), for the operator to play. |
 | `POST /solve-answer?sid=` | Body `{answer}` — the operator's transcription of the audio (tier 2). |
@@ -109,7 +111,13 @@ the `qki` cookie expires.
 
 ### Solve tiers
 
-By default `/solve` opens noVNC straight away: Google no longer serves the audio
+`/solve` renders archive's reCAPTCHA widget (its site key works on any origin)
+in the visitor's own browser: real taps, the phone's own IP reputation, so a
+normal image grid. The token goes to `/solve-token`, which submits it to archive
+from the VPS; archive binds `cf_clearance` to the IP that submits it, so the
+cookie is valid for the proxy. A link on that page falls back to `mode=vnc`.
+
+In `mode=vnc` the page opens noVNC straight away: Google no longer serves the audio
 challenge to the VPS IP, so the driven tiers below only waste time. Set
 `AUDIO_SOLVE=1` to re-enable them; they escalate and fall through to noVNC:
 
