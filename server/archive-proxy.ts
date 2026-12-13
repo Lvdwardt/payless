@@ -26,6 +26,11 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 // Shared with the app so the proxy, the solver and the UI can't disagree about
 // what a challenge page is. Copied into the image by Dockerfile.archive-proxy.
 import { isCaptchaResponse } from "../src/utils/archiveDetect";
+import {
+  DEFAULT_ARCHIVE_SITEKEY,
+  extractRecaptchaSitekey,
+  nativeSolvePage,
+} from "./native-solve-page";
 
 type Session = {
   touchedAt: number;
@@ -167,6 +172,9 @@ const server = Bun.serve({
       }
       if (url.pathname === "/solve") {
         return handleSolve(request);
+      }
+      if (url.pathname === "/solve-token" && request.method === "POST") {
+        return cors(await handleSolveToken(request), request);
       }
       if (url.pathname === "/solve-status") {
         return cors(handleSolveStatus(request), request);
@@ -363,10 +371,15 @@ function handleSolveAudio(request: Request): Response {
 
 async function handleSolve(request: Request): Promise<Response> {
   const sid = ensureSession(request);
-  const target = new URL(request.url).searchParams.get("url");
+  const requestUrl = new URL(request.url);
+  const target = requestUrl.searchParams.get("url");
 
   if (!target || !isAllowedArchiveUrl(target)) {
     return new Response("Invalid archive url", { status: 400 });
+  }
+
+  if (requestUrl.searchParams.get("mode") !== "vnc") {
+    return handleNativeSolve(request, sid, target);
   }
 
   const session = getSession(sid);
@@ -392,6 +405,90 @@ async function handleSolve(request: Request): Promise<Response> {
       },
     }
   );
+}
+
+async function handleNativeSolve(
+  request: Request,
+  sid: string,
+  target: string
+): Promise<Response> {
+  let sitekey: string | null = DEFAULT_ARCHIVE_SITEKEY;
+  try {
+    const upstream = await proxyFollow(target, "GET", null, undefined, 5);
+    const html = await upstream.text();
+    if (isCaptchaResponse(upstream.status, html)) {
+      sitekey = extractRecaptchaSitekey(html) ?? DEFAULT_ARCHIVE_SITEKEY;
+    } else {
+      persistCookies(upstream);
+      jarCleared = true;
+      sitekey = null;
+    }
+  } catch (error) {
+    console.warn("[archive-proxy] native solve precheck failed", error);
+  }
+
+  const vncUrl = `${publicOrigin(request)}/solve?url=${encodeURIComponent(target)}&sid=${encodeURIComponent(sid)}&mode=vnc`;
+  return new Response(
+    nativeSolvePage({
+      sid,
+      target,
+      website: websiteFromArchiveTarget(target),
+      sitekey,
+      vncUrl,
+    }),
+    {
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "set-cookie": sidCookieValue(sid),
+      },
+    }
+  );
+}
+
+/**
+ * Hand a reCAPTCHA token solved in the visitor's own browser to archive the
+ * way its challenge page does, so the clearance cookie lands in the shared jar.
+ */
+async function handleSolveToken(request: Request): Promise<Response> {
+  const sid = ensureSession(request);
+  const session = getSession(sid);
+  const { url: target, token } = (await request.json().catch(() => ({}))) as {
+    url?: string;
+    token?: string;
+  };
+
+  if (!target || !isAllowedArchiveUrl(target) || !token) {
+    return Response.json({ ok: false, error: "Missing url or token" }, { status: 400 });
+  }
+
+  const previous = { ...archiveCookies };
+  const body = new URLSearchParams({ response: token, location: target }).toString();
+  const upstream = await proxyRequest(
+    `${new URL(target).origin}/cdn-cgi/l/chk_captcha`,
+    "POST",
+    new TextEncoder().encode(body).buffer as ArrayBuffer,
+    new Headers({ "content-type": "application/x-www-form-urlencoded" })
+  );
+
+  if (upstream.status !== 200) {
+    console.warn(`[archive-proxy] chk_captcha rejected the token (${upstream.status}) for ${sid}`);
+    return Response.json({
+      ok: false,
+      error: `archive.today rejected the answer (${upstream.status}).`,
+    });
+  }
+  persistCookies(upstream);
+
+  if (!(await verifyJarCleared(target))) {
+    replaceJar(previous);
+    jarCleared = false;
+    return Response.json({ ok: false, error: "archive.today still asks for a check." });
+  }
+
+  jarCleared = true;
+  session.solveStatus = "done";
+  console.log(`[archive-proxy] Native solve cleared the jar for ${sid}`);
+  return Response.json({ ok: true });
 }
 
 async function runInteractiveSolve(sid: string, target: string) {
