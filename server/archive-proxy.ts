@@ -38,6 +38,8 @@ type Session = {
   solveError?: string;
   /** Which solve tier the operator UI should show right now. */
   solveMode?: "auto" | "manual-audio" | "novnc";
+  /** Cookies archive set on the challenge page shown to this solve; a browser sends them back with the answer. */
+  challengeCookies?: Record<string, string>;
 };
 
 /** Short-lived grant that lets the solve page reach noVNC, bound to one solve. */
@@ -49,6 +51,8 @@ type VncWsData = {
   queue: (string | ArrayBufferLike | ArrayBufferView)[];
 };
 
+const DEFAULT_USER_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 const PORT = Number(process.env.ARCHIVE_PROXY_PORT || 8788);
 const SID_COOKIE = "payless_archive_sid";
 const SESSION_TTL_MS = 60 * 60 * 1000;
@@ -418,6 +422,7 @@ async function handleNativeSolve(
     const html = await upstream.text();
     if (isCaptchaResponse(upstream.status, html)) {
       sitekey = extractRecaptchaSitekey(html) ?? DEFAULT_ARCHIVE_SITEKEY;
+      getSession(sid).challengeCookies = Object.fromEntries(setCookiePairs(upstream));
     } else {
       persistCookies(upstream);
       jarCleared = true;
@@ -462,32 +467,55 @@ async function handleSolveToken(request: Request): Promise<Response> {
   }
 
   const previous = { ...archiveCookies };
-  const body = new URLSearchParams({ response: token, location: target }).toString();
-  const upstream = await proxyRequest(
-    `${new URL(target).origin}/cdn-cgi/l/chk_captcha`,
-    "POST",
-    new TextEncoder().encode(body).buffer as ArrayBuffer,
-    new Headers({ "content-type": "application/x-www-form-urlencoded" })
+  const origin = new URL(target).origin;
+  const cookies = { ...archiveCookies, ...session.challengeCookies };
+  const upstream = await fetch(`${origin}/cdn-cgi/l/chk_captcha`, {
+    method: "POST",
+    redirect: "manual",
+    headers: {
+      "user-agent": DEFAULT_USER_AGENT,
+      accept: "*/*",
+      "accept-language": "en-US,en;q=0.9,nl;q=0.8",
+      "content-type": "application/x-www-form-urlencoded",
+      origin,
+      referer: target,
+      cookie: Object.entries(cookies)
+        .map(([name, value]) => `${name}=${value}`)
+        .join("; "),
+    },
+    body: new URLSearchParams({ response: token, location: target }).toString(),
+  });
+  const answer = await upstream.text();
+  const issued = setCookiePairs(upstream);
+  console.log(
+    `[archive-proxy] chk_captcha ${upstream.status} for ${sid}: set=${issued.map(([name]) => name).join(",") || "none"} sent=${Object.keys(cookies).join(",")} body=${JSON.stringify(answer.slice(0, 120))}`
   );
 
   if (upstream.status !== 200) {
-    console.warn(`[archive-proxy] chk_captcha rejected the token (${upstream.status}) for ${sid}`);
     return Response.json({
       ok: false,
       error: `archive.today rejected the answer (${upstream.status}).`,
     });
   }
-  persistCookies(upstream);
 
-  if (!(await verifyJarCleared(target))) {
+  replaceJar({ ...cookies, ...Object.fromEntries(issued) });
+  const check = await proxyFollow(target, "GET", null, undefined, 5);
+  const checkHtml = await check.text();
+  const stillChallenged = isCaptchaResponse(check.status, checkHtml);
+  console.log(
+    `[archive-proxy] post-solve fetch ${check.status} for ${sid}: challenged=${stillChallenged} bytes=${checkHtml.length}`
+  );
+
+  if (stillChallenged) {
     replaceJar(previous);
     jarCleared = false;
     return Response.json({ ok: false, error: "archive.today still asks for a check." });
   }
 
+  persistCookies(check);
   jarCleared = true;
   session.solveStatus = "done";
-  console.log(`[archive-proxy] Native solve cleared the jar for ${sid}`);
+  session.challengeCookies = undefined;
   return Response.json({ ok: true });
 }
 
@@ -499,7 +527,7 @@ async function runInteractiveSolve(sid: string, target: string) {
     const browser = await getBrowser();
     context = await browser.newContext({
       userAgent:
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+        DEFAULT_USER_AGENT,
       locale: "en-US",
       viewport: { width: 1280, height: 900 },
     });
@@ -1156,8 +1184,7 @@ async function proxyRequest(
   const headers = new Headers();
   headers.set(
     "user-agent",
-    incomingHeaders?.get("user-agent") ||
-      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+    incomingHeaders?.get("user-agent") || DEFAULT_USER_AGENT
   );
   headers.set(
     "accept",
@@ -1307,7 +1334,7 @@ function withSidCookie(response: Response, sid: string): Response {
   });
 }
 
-function persistCookies(response: Response) {
+function setCookiePairs(response: Response): Array<[string, string]> {
   const getSetCookie = (
     response.headers as Headers & { getSetCookie?: () => string[] }
   ).getSetCookie?.();
@@ -1319,14 +1346,21 @@ function persistCookies(response: Response) {
         ? [response.headers.get("set-cookie") as string]
         : [];
 
-  let changed = false;
+  const pairs: Array<[string, string]> = [];
   for (const item of setCookies) {
     const pair = item.split(";")[0];
     const eq = pair.indexOf("=");
     if (eq <= 0) continue;
     const name = pair.slice(0, eq).trim();
     const value = pair.slice(eq + 1).trim();
-    if (!name) continue;
+    if (name) pairs.push([name, value]);
+  }
+  return pairs;
+}
+
+function persistCookies(response: Response) {
+  let changed = false;
+  for (const [name, value] of setCookiePairs(response)) {
     if (archiveCookies[name] !== value) {
       archiveCookies[name] = value;
       changed = true;
