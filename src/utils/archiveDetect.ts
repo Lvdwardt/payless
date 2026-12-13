@@ -52,6 +52,7 @@ export function isCaptchaHtml(html: string): boolean {
  */
 export function isCaptchaResponse(status: number, html: string): boolean {
   if (hasArchiveContent(html)) return false;
+  if (!html.trim()) return true;
   return status < 200 || status >= 300 || isCaptchaHtml(html);
 }
 

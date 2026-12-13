@@ -9,9 +9,10 @@ solve CAPTCHAs in. It's the fallback, not the main path.
    pages with archive content get stored, so a "no results" search never sticks.
 2. **Direct from the device** — archive sends `Access-Control-Allow-Origin: *`,
    so a cookieless (`credentials: "omit"`) cross-origin `fetch` is readable. A
-   clean residential IP gets snapshots with zero cookies. 8s timeout.
-3. **Proxy, only when its jar is warm** (`/health` → `warm: true`, checked at
-   most once a minute). A cold jar just 429s too, so it's skipped.
+   clean residential IP gets snapshots with zero cookies. 8s timeout. An empty
+   body counts as a miss: archive answers some browsers with a 0-byte 200.
+3. **Proxy, on any direct miss.** `/health`'s `warm` only flips after a
+   successful `/fetch`, so gating on it kept a working proxy unused.
 4. **Solve gate** — the CAPTCHA button opens the proxy's `/solve`, never
    archive.today itself.
 
