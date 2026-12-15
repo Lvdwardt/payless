@@ -93,14 +93,46 @@ export function nativeSolvePage(options: {
       setTimeout(function () { try { window.close(); } catch (e) {} }, 1200);
     }
 
+    // archive's own challenge page sends a ThumbmarkJS fingerprint with the
+    // answer and ignores answers without one. Same script, same fallbacks.
+    var FP_URL = 'https://cdn.jsdelivr.net/npm/@thumbmarkjs/thumbmarkjs@1.13.0/dist/thumbmark.umd.js';
+    var fpPromise = null;
+    function fingerprint() {
+      if (fpPromise) return fpPromise;
+      fpPromise = new Promise(function (resolve) {
+        var done = false;
+        function finish(fp) { if (!done) { done = true; clearTimeout(timer); resolve(fp); } }
+        function fail(stage, err) {
+          return { error: true, stage: stage, message: err && err.message ? err.message : String(err || ''), online: navigator.onLine };
+        }
+        var timer = setTimeout(function () { finish(fail('timeout', 'script/fingerprint timeout')); }, 10000);
+        var script = document.createElement('script');
+        script.crossOrigin = 'anonymous';
+        script.src = FP_URL;
+        script.onload = function () {
+          try {
+            if (!window.ThumbmarkJS || !ThumbmarkJS.Thumbmark) throw new Error('ThumbmarkJS not initialized');
+            new ThumbmarkJS.Thumbmark().get().then(
+              function (result) { finish(result.components); },
+              function (err) { finish(fail('get', err)); }
+            );
+          } catch (err) { finish(fail('init', err)); }
+        };
+        script.onerror = function () { finish(fail('resource', 'script load failed')); };
+        document.head.appendChild(script);
+      });
+      return fpPromise;
+    }
+
     async function submit(token) {
       setStatus('Checking with archive.today…');
       track('captcha native submit');
       try {
+        var fp = await fingerprint();
         var res = await fetch('/solve-token?sid=' + encodeURIComponent(sid), {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ url: target, token: token }),
+          body: JSON.stringify({ url: target, token: token, fp: fp }),
         });
         var data = await res.json();
         if (data.ok) {
@@ -128,6 +160,7 @@ export function nativeSolvePage(options: {
     };
 
     track('captcha solve open');
+    if (sitekey) fingerprint();
     if (!sitekey) {
       finish();
     }
