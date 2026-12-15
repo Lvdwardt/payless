@@ -24,6 +24,8 @@ Captured 2026-07-18 for the native reader plan. Use these as characterization in
 | `parool-taxi.content.html` | Trimmed test fixture (`#CONTENT` + `#article-content`) |
 | `nrc-voorlinden.archive.html` | Full archive.is snapshot for the NRC sample URL |
 | `nrc-voorlinden.content.html` | Trimmed test fixture (`#CONTENT` + `main#main-content`) |
+| `spoorpro-jantje-lacht.archive.html` / `spoorpro-kim-gevolgen.archive.html` | Full archive.is snapshots for the SpoorPro samples |
+| `spoorpro-jantje-lacht.content.html` / `spoorpro-kim-gevolgen.content.html` | Trimmed test fixtures (`#CONTENT` + `main#content-column`, sidebar `<aside>` dropped) |
 | `manifest.json` | URLs, snapshot IDs, structural notes |
 
 ## Product sample URLs
@@ -71,6 +73,12 @@ Captured 2026-07-18 for the native reader plan. Use these as characterization in
    `https://www.nrc.nl/nieuws/2026/09/04/iedereen-wil-kijken-naar-fred-maar-niet-als-beeldend-kunstenaar-bij-museum-voorlinden-a4935899`  
    Snapshot: `https://archive.is/EwPA5`  
    H1: *Iedereen wil kijken naar Fred, maar niet als beeldend kunstenaar bij museum Voorlinden*
+
+10. **SpoorPro (ProMedia)**  
+   - `https://www.spoorpro.nl/goederenvervoer/2026/12/14/jantje-lacht-jantje-huilt-in-het-spoorgoederenvervoer/` → `https://archive.is/RETqq`  
+     H1: *‘Jantje lacht, Jantje huilt’ in het spoorgoederenvervoer*
+   - `https://www.spoorpro.nl/marktordening/2026/12/14/kim-gevolgen-liberalisering-van-het-spoor-kunnen-tientallen-jaren-aanhouden/` → `https://archive.is/Dpzte`  
+     H1: *KiM: gevolgen liberalisering van het spoor kunnen tientallen jaren aanhouden*
 
 ## Structural findings (load-bearing for the extractor)
 
@@ -149,6 +157,18 @@ Captured 2026-07-18 for the native reader plan. Use these as characterization in
 - Body is 20px styled divs with real `<h2>` subheads; hero `<figure>` + `<figcaption>`.
 - Chrome to strip: the subscription wall that ends the archived body ("Abonneer nu …", "Kies uw abonnement", "Dit artikel gratis lezen?" — handled via `CHROME_HEADING`), the inline "Lees ook" aside, `article > footer` (topics + share row), and the `#loop-related-*` "Overig nieuws in …" trail.
 - The sidebar `<aside>` carries an hCaptcha newsletter form; its `h-captcha-response`/`g-recaptcha-response` textareas are exactly the snapshot debris `archiveDetect` is written to ignore.
+- No legacy zap file — native hints only.
+
+
+### SpoorPro (`spoorpro-jantje-lacht`, `spoorpro-kim-gevolgen`)
+
+- Same publisher as NT (ProMedia) and the same subscription wall, but a different theme: archive `#CONTENT` + publisher `main#content-column`, the story is the **first** `<article>` there, and it has a real `<h1>`.
+- Hero is `figure#hero-image` + `figcaption#article-image-caption`; publish date is a `<time>` under the `h1`.
+- The archived body is the full story (the live site shows ~500 characters free); the wall follows it inside the same `<article>`.
+- The wall nests "Kies uw abonnement" / "Dit artikel gratis lezen?" in a **sibling branch** of the "Abonneer nu …" `<h2>`, so `removeChromeTail` now cuts after every chrome heading, not just the first.
+- The "Onderwerpen:" tag list (`a[rel="tag"]`) and `#socialmedia` share row trail the body; left in, the tag list passed for the dek. Stripped via `removeSelectors`.
+- The author box is a `div` sibling **after** the article: `<h4>Auteur: …</h4>`, sometimes linked to `/author/…`, sometimes a bare desk credit ("PMG Newsdesk/AM"). The `bylineSelector` hint is therefore also looked up in the whole snapshot, and the "Auteur:" label is stripped.
+- Trails after the author box ("Meer nieuws" cards as `a > article`, "Reageer ook" comments) and the sidebar `aside#sidebar-column` are outside the root.
 - No legacy zap file — native hints only.
 
 ## How to refresh a fixture
