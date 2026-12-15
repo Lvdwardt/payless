@@ -59,6 +59,27 @@ const resources = {
       "reader.fontSizeLabel": "Font size",
       "reader.fontSizeDecrease": "Decrease font size",
       "reader.fontSizeIncrease": "Increase font size",
+
+      // Request an article archive.today hasn't saved yet
+      "request.title": "Not archived yet",
+      "request.description":
+        "archive.today doesn't have a copy of this article yet, so there's nothing to show. You can ask it to save one now. That usually takes a minute or two.",
+      "request.button": "Request this article",
+      "request.hint":
+        "Opens archive.today in a new tab, which may ask for a quick check first. Leave that tab open while it saves. Payless opens the article here as soon as it's ready.",
+      "request.waiting": "Waiting for archive.today…",
+      "request.waitingHint":
+        "Payless checks every few seconds. Come back here once archive.today shows the saved page.",
+      "request.checkAgain": "Check now",
+      "request.reopen": "Open archive.today again",
+      "request.timedOut":
+        "archive.today still has no copy after 10 minutes. The save may have failed, or the site may block it.",
+      "request.again": "Request again",
+
+      // Snapshot that only holds the intro
+      "partial.title": "Only the start of this article was archived",
+      "partial.description":
+        "When archive.today saved this page, {{website}} showed it what non-subscribers see: the headline and intro, then the paywall. The rest was never stored, so Payless can't show it.",
     },
   },
   nl: {
@@ -116,6 +137,27 @@ const resources = {
       "reader.fontSizeLabel": "Tekstgrootte",
       "reader.fontSizeDecrease": "Tekst verkleinen",
       "reader.fontSizeIncrease": "Tekst vergroten",
+
+      // Artikel aanvragen dat archive.today nog niet heeft
+      "request.title": "Nog niet gearchiveerd",
+      "request.description":
+        "archive.today heeft nog geen kopie van dit artikel, dus er is nog niets te tonen. Je kunt het nu laten opslaan. Dat duurt meestal een minuut of twee.",
+      "request.button": "Artikel aanvragen",
+      "request.hint":
+        "Opent archive.today in een nieuw tabblad, waar eerst een korte check kan komen. Laat dat tabblad open terwijl het opslaat. Payless opent het artikel hier zodra het klaar is.",
+      "request.waiting": "Wachten op archive.today…",
+      "request.waitingHint":
+        "Payless kijkt elke paar seconden. Kom hier terug zodra archive.today de opgeslagen pagina toont.",
+      "request.checkAgain": "Nu controleren",
+      "request.reopen": "archive.today opnieuw openen",
+      "request.timedOut":
+        "archive.today heeft na 10 minuten nog steeds geen kopie. Het opslaan is misschien mislukt, of de site blokkeert het.",
+      "request.again": "Opnieuw aanvragen",
+
+      // Snapshot met alleen de intro
+      "partial.title": "Alleen het begin van dit artikel is gearchiveerd",
+      "partial.description":
+        "Toen archive.today deze pagina opsloeg, kreeg het van {{website}} te zien wat niet-abonnees zien: de kop en de intro, daarna de paywall. De rest is nooit opgeslagen, dus Payless kan het niet tonen.",
     },
   },
 };

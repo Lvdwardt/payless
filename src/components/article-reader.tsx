@@ -4,6 +4,7 @@ import { trackEvent } from "@/hooks/useUmami";
 import { useArchiveLinkInterception } from "@/hooks/useArchiveLinkInterception";
 import { Button } from "@/components/ui/button";
 import { NativeArticleReader } from "@/components/native-article-reader";
+import { PartialSnapshotNotice } from "@/components/partial-snapshot-notice";
 import type { NativeArticle } from "@/types/article";
 import type { ReaderExperience } from "@/types/reader-experience";
 
@@ -12,6 +13,10 @@ interface ArticleReaderProps {
   articleHtml: string;
   nativeArticle: NativeArticle | null;
   articleLink: string;
+  /** The snapshot stops after the intro (see `utils/partialSnapshot`). */
+  isPartial: boolean;
+  /** Publisher domain, for the partial-snapshot explainer. */
+  website: string;
   experience: ReaderExperience;
   onExperienceChange: (experience: ReaderExperience) => void;
 }
@@ -21,6 +26,8 @@ export function ArticleReader({
   articleHtml,
   nativeArticle,
   articleLink,
+  isPartial,
+  website,
   experience,
   onExperienceChange,
 }: ArticleReaderProps) {
@@ -61,6 +68,12 @@ export function ArticleReader({
         <p className="mx-auto max-w-3xl px-4 pt-2 text-xs text-muted-foreground">
           {t("reader.nativeFallbackNote")}
         </p>
+      )}
+
+      {isPartial && (
+        <div className="px-4 pt-2">
+          <PartialSnapshotNotice website={website} />
+        </div>
       )}
 
       {mode === "native" && nativeArticle ? (

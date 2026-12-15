@@ -1,5 +1,7 @@
 import { IntroductionCard } from "./components/introductionCard";
 import { CaptchaGate } from "./components/captcha-gate";
+import { RequestArchiveCard } from "./components/request-archive-card";
+import { websiteFromUrl } from "./hooks/useUmami";
 import { ArticleReader } from "./components/article-reader";
 import { useQuery } from "./hooks/useQuery";
 import { useArticle } from "./hooks/useArticle";
@@ -23,6 +25,10 @@ function App() {
     isLoading: isArticleLoading,
     captchaUrl,
     error,
+    isPartial,
+    notArchived,
+    archiveRequest,
+    requestArchive,
     openCaptcha,
     openArchive,
     retry,
@@ -52,6 +58,8 @@ function App() {
           articleHtml={articleHtml}
           nativeArticle={nativeArticle}
           articleLink={articleLink}
+          isPartial={isPartial}
+          website={websiteFromUrl(extractedUrl)}
           experience={experience}
           onExperienceChange={setExperience}
         />
@@ -87,6 +95,13 @@ function App() {
               onOpenCaptcha={openCaptcha}
               onOpenArchive={openArchive}
               onRetry={retry}
+            />
+          )}
+          {extractedUrl && notArchived && !isArticleLoading && (
+            <RequestArchiveCard
+              status={archiveRequest}
+              onRequest={requestArchive}
+              onCheckAgain={retry}
             />
           )}
           {extractedUrl && error && !isArticleLoading && !captchaUrl && (
