@@ -32,7 +32,10 @@ export function ArticleReader({
   onExperienceChange,
 }: ArticleReaderProps) {
   const { t } = useTranslation();
-  const showNativeFallbackNote = experience === "native" && mode === "legacy";
+  // A teaser snapshot also lands in the classic reader (too little text for
+  // native extraction); the partial explainer covers that, not this note.
+  const showNativeFallbackNote =
+    experience === "native" && mode === "legacy" && !isPartial;
 
   return (
     <>

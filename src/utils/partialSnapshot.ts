@@ -8,6 +8,11 @@
  * never saved and nothing on our side can recover it. We flag it so the reader
  * can say so instead of silently showing a stub.
  *
+ * DPG (AD and its regional titles) draws its wall with JavaScript, so a
+ * teaser snapshot there has no wall copy at all: headline, intro, byline, then
+ * the "Interessant voor jou" trail. Its signal is the "Premium artikel" badge
+ * in the article header instead. Full premium stories carry that badge too.
+ *
  * Both signals are required. Wall text alone isn't enough: NT and SpoorPro
  * keep the full story in the snapshot and append their wall after it. Short
  * text alone isn't enough either: plenty of news items (AD's 112 briefs) are
@@ -42,7 +47,19 @@ function snapshotText(html: string): string {
     .replace(/\s+/g, " ");
 }
 
+/** DPG's premium badge, looked for only inside the story (`#article-content`
+ * up to `#article-content-bottom`). "Premium artikel: …" also labels teaser
+ * links in the related trails, but those are `<a>`s, not this `<svg>`. */
+function hasDpgPremiumBadge(html: string): boolean {
+  const start = html.search(/id=["']?article-content["'\s>]/);
+  if (start < 0) return false;
+  const end = html.indexOf("article-content-bottom", start);
+  const story = html.slice(start, end > start ? end : undefined);
+  return /<svg\b[^>]*aria-label=["']Premium artikel["']/i.test(story);
+}
+
 export function hasPaywallMarker(html: string): boolean {
+  if (hasDpgPremiumBadge(html)) return true;
   const text = snapshotText(html);
   return PAYWALL_MARKERS.some((marker) => marker.test(text));
 }

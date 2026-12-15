@@ -41,6 +41,27 @@ describe("isPartialSnapshot", () => {
     expect(isPartialSnapshot(html, result.article.length)).toBe(true);
   });
 
+  // archive.is/hkyLj: an AD premium story saved without a subscription. DPG
+  // draws its wall in JavaScript, so there's no wall copy, only the
+  // "Premium artikel" badge above a headline, intro and byline.
+  test("flags the real AD premium teaser by its badge", async () => {
+    const html = readFixture("ad-mcdonalds-teaser.content.html");
+    expect(hasPaywallMarker(html)).toBe(true);
+
+    const result = await extractNativeArticle(html, {
+      host: "www.ad.nl",
+      baseURL: "https://archive.is/hkyLj",
+    });
+    const length = result.status === "ok" ? result.article.length : 0;
+    expect(length).toBeLessThan(PARTIAL_MAX_LENGTH);
+    expect(isPartialSnapshot(html, length)).toBe(true);
+  });
+
+  test("ignores 'Premium artikel' on related-story links", () => {
+    const html = `<div id="CONTENT"><article id="article-content"><h1>Auto te water</h1><p>${INTRO}</p></article><div id="article-content-bottom"></div><a aria-label="Premium artikel: Iets anders">Iets anders</a></div>`;
+    expect(hasPaywallMarker(html)).toBe(false);
+  });
+
   test("flags a walled snapshot whose text was too short to extract", () => {
     const html = teaserSnapshot([], "Word nu abonnee");
     expect(isPartialSnapshot(html, 0)).toBe(true);
@@ -79,6 +100,7 @@ describe("isPartialSnapshot", () => {
     });
   }
 
+  // Also a premium story (same badge), but archived in full.
   test("does not flag the full AD fixture", async () => {
     const html = readFixture("ad-nl-huwelijk.content.html");
     const result = await extractNativeArticle(html, {
