@@ -40,6 +40,8 @@ type Session = {
   solveMode?: "auto" | "manual-audio" | "novnc";
   /** Cookies archive set on the challenge page shown to this solve; a browser sends them back with the answer. */
   challengeCookies?: Record<string, string>;
+  /** The `xden` field archive's challenge page posts with the answer. */
+  challengeXden?: string;
 };
 
 /** Short-lived grant that lets the solve page reach noVNC, bound to one solve. */
@@ -53,6 +55,8 @@ type VncWsData = {
 
 const DEFAULT_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+/** archive's challenge page has posted `xden=A95` with every answer so far. */
+const DEFAULT_XDEN = "A95";
 const PORT = Number(process.env.ARCHIVE_PROXY_PORT || 8788);
 const SID_COOKIE = "payless_archive_sid";
 const SESSION_TTL_MS = 60 * 60 * 1000;
@@ -423,6 +427,7 @@ async function handleNativeSolve(
     if (isCaptchaResponse(upstream.status, html)) {
       sitekey = extractRecaptchaSitekey(html) ?? DEFAULT_ARCHIVE_SITEKEY;
       getSession(sid).challengeCookies = Object.fromEntries(setCookiePairs(upstream));
+      getSession(sid).challengeXden = extractXden(html);
     } else {
       persistCookies(upstream);
       jarCleared = true;
@@ -450,6 +455,10 @@ async function handleNativeSolve(
   );
 }
 
+function extractXden(html: string): string | undefined {
+  return html.match(/[&?]xden=([A-Za-z0-9_-]+)/)?.[1];
+}
+
 /**
  * Hand a reCAPTCHA token solved in the visitor's own browser to archive the
  * way its challenge page does, so the clearance cookie lands in the shared jar.
@@ -457,10 +466,16 @@ async function handleNativeSolve(
 async function handleSolveToken(request: Request): Promise<Response> {
   const sid = ensureSession(request);
   const session = getSession(sid);
-  const { url: target, token } = (await request.json().catch(() => ({}))) as {
+  const { url: target, token, fp } = (await request.json().catch(() => ({}))) as {
     url?: string;
     token?: string;
+    fp?: unknown;
   };
+  // Submit and re-check as the solver's own browser: /fetch already forwards
+  // the visitor's user agent, so the clearance has to be earned under it too.
+  const userAgent = request.headers.get("user-agent") || DEFAULT_USER_AGENT;
+  const asSolver = new Headers({ "user-agent": userAgent });
+  const xden = session.challengeXden || DEFAULT_XDEN;
 
   if (!target || !isAllowedArchiveUrl(target) || !token) {
     return Response.json({ ok: false, error: "Missing url or token" }, { status: 400 });
@@ -473,7 +488,7 @@ async function handleSolveToken(request: Request): Promise<Response> {
     method: "POST",
     redirect: "manual",
     headers: {
-      "user-agent": DEFAULT_USER_AGENT,
+      "user-agent": userAgent,
       accept: "*/*",
       "accept-language": "en-US,en;q=0.9,nl;q=0.8",
       "content-type": "application/x-www-form-urlencoded",
@@ -483,12 +498,17 @@ async function handleSolveToken(request: Request): Promise<Response> {
         .map(([name, value]) => `${name}=${value}`)
         .join("; "),
     },
-    body: new URLSearchParams({ response: token, location: target }).toString(),
+    body: new URLSearchParams({
+      response: token,
+      location: target,
+      xden,
+      fp: JSON.stringify(fp ?? { error: true, stage: "missing", message: "no fingerprint" }),
+    }).toString(),
   });
   const answer = await upstream.text();
   const issued = setCookiePairs(upstream);
   console.log(
-    `[archive-proxy] chk_captcha ${upstream.status} for ${sid}: set=${issued.map(([name]) => name).join(",") || "none"} sent=${Object.keys(cookies).join(",")} body=${JSON.stringify(answer.slice(0, 120))}`
+    `[archive-proxy] chk_captcha ${upstream.status} for ${sid}: set=${issued.map(([name]) => name).join(",") || "none"} sent=${Object.keys(cookies).join(",")} xden=${xden} fp=${fp && typeof fp === "object" && !("error" in fp) ? "ok" : JSON.stringify(fp)?.slice(0, 120)} ua=${JSON.stringify(userAgent.slice(0, 80))} body=${JSON.stringify(answer.slice(0, 120))}`
   );
 
   if (upstream.status !== 200) {
@@ -499,7 +519,7 @@ async function handleSolveToken(request: Request): Promise<Response> {
   }
 
   replaceJar({ ...cookies, ...Object.fromEntries(issued) });
-  const check = await proxyFollow(target, "GET", null, undefined, 5);
+  const check = await proxyFollow(target, "GET", null, asSolver, 5);
   const checkHtml = await check.text();
   const stillChallenged = isCaptchaResponse(check.status, checkHtml);
   console.log(
