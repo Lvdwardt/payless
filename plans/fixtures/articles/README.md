@@ -26,6 +26,7 @@ Captured 2026-07-18 for the native reader plan. Use these as characterization in
 | `nrc-voorlinden.content.html` | Trimmed test fixture (`#CONTENT` + `main#main-content`) |
 | `spoorpro-jantje-lacht.archive.html` / `spoorpro-kim-gevolgen.archive.html` | Full archive.is snapshots for the SpoorPro samples |
 | `spoorpro-jantje-lacht.content.html` / `spoorpro-kim-gevolgen.content.html` | Trimmed test fixtures (`#CONTENT` + `main#content-column`, sidebar `<aside>` dropped) |
+| `ad-mcdonalds-teaser.archive.html` / `.content.html` | archive.is/hkyLj: an AD premium story archived as a teaser (headline, intro, byline only). Used by `partialSnapshot.test.ts` |
 | `manifest.json` | URLs, snapshot IDs, structural notes |
 
 ## Product sample URLs

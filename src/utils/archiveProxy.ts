@@ -1,6 +1,7 @@
 import {
   ARCHIVE_BASE,
   buildArchiveChallengeUrl,
+  extractArchiveSnapshotLink,
   hasArchiveContent,
   isCaptchaResponse,
 } from "@/utils/archiveDetect";
@@ -149,7 +150,21 @@ export async function fetchArchivePage(
 }
 
 function cacheIfContent(url: string, html: string) {
-  if (hasArchiveContent(html)) void putCachedSnapshot(url, html);
+  if (!hasArchiveContent(html)) return;
+  // A URL's snapshot listing changes once someone archives it. Caching one
+  // that has no snapshot yet would keep reporting "not archived" after the
+  // visitor requests it.
+  if (isSnapshotListing(url) && !extractArchiveSnapshotLink(html)) return;
+  void putCachedSnapshot(url, html);
+}
+
+/** `archive.is/<original url>` lists snapshots; `archive.is/AbCdE` is one. */
+function isSnapshotListing(url: string): boolean {
+  try {
+    return !/^\/[a-zA-Z0-9]{4,7}\/?$/.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
 }
 
 /** archive clearance is cookie-bound; only a solve into the proxy jar helps. */

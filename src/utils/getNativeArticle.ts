@@ -2,6 +2,7 @@ import type { ArticleResult } from "@/types/article";
 import { trackEvent, websiteFromUrl } from "@/hooks/useUmami";
 import { fetchArchivePage } from "@/utils/archiveProxy";
 import { extractNativeArticle } from "@/utils/extractNativeArticle";
+import { isPartialSnapshot } from "@/utils/partialSnapshot";
 
 /**
  * Native (v2) counterpart to `getArticle`: same fetch/captcha handling, but
@@ -54,5 +55,10 @@ export default async function getNativeArticle(
     return { status: "error", message: extracted.message };
   }
 
-  return { status: "ok", mode: "native", article: extracted.article };
+  return {
+    status: "ok",
+    mode: "native",
+    article: extracted.article,
+    partial: isPartialSnapshot(data, extracted.article.length),
+  };
 }

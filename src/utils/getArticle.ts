@@ -6,6 +6,8 @@ import { Rules, CheckRule } from "@/types/siteRules";
 import type { ArticleResult } from "@/types/article";
 import { trackEvent, websiteFromUrl } from "@/hooks/useUmami";
 import { fetchArchivePage } from "@/utils/archiveProxy";
+import { extractNativeArticle } from "@/utils/extractNativeArticle";
+import { hasPaywallMarker, isPartialSnapshot } from "@/utils/partialSnapshot";
 
 export default async function getArticle(
   link: string,
@@ -66,7 +68,27 @@ export default async function getArticle(
     status: "ok",
     mode: "legacy",
     html: DOMPurify.sanitize(content.toString()),
+    partial: await isLegacyPartial(data, site, baseURL),
   };
+}
+
+/** The classic reader keeps the whole page, so measure the article body with
+ * the native extractor — only when there's a wall to explain at all. */
+async function isLegacyPartial(
+  html: string,
+  host: string,
+  baseURL: string
+): Promise<boolean> {
+  if (!hasPaywallMarker(html)) return false;
+  try {
+    const extracted = await extractNativeArticle(html, { host, baseURL });
+    return isPartialSnapshot(
+      html,
+      extracted.status === "ok" ? extracted.article.length : 0
+    );
+  } catch {
+    return false;
+  }
 }
 
 function applyRules(rules: Rules, content: HTMLElement) {
