@@ -507,20 +507,33 @@ function extractFtByline(root: Element): string | undefined {
   return fallback;
 }
 
+/** Byline text minus a leading label ("Auteur: Jeroen Baldwin" on SpoorPro). */
+function bylineText(element: Element | null | undefined): string | undefined {
+  return element?.textContent
+    ?.replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(?:auteur|door|by)\s*:\s*/i, "");
+}
+
 /** Best-effort byline from publisher markup Readability often misses.
  * A per-site `bylineSelector` hint wins over the generic profile-link probes —
- * NT credits its authors with a bare `mailto:` link. */
+ * NT credits its authors with a bare `mailto:` link. The hint is also tried
+ * against the whole snapshot (`scope`), since SpoorPro's author box sits
+ * outside the story's `<article>`. */
 function extractByline(
   root: Element,
-  hintSelector?: string
+  hintSelector?: string,
+  scope?: Element
 ): string | undefined {
   const selectors = hintSelector
     ? [hintSelector, ...AUTHOR_SELECTORS]
     : AUTHOR_SELECTORS;
 
   for (const selector of selectors) {
-    const element = root.querySelector(selector);
-    const text = element?.textContent?.replace(/\s+/g, " ").trim();
+    const element =
+      root.querySelector(selector) ??
+      (selector === hintSelector ? scope?.querySelector(selector) : null);
+    const text = bylineText(element);
     if (
       text &&
       text.length >= 2 &&
@@ -547,6 +560,7 @@ function stripPublisherTitleSuffix(title: string): string {
     .replace(/\s*\|\s*Quote\s*$/i, "")
     .replace(/\s*\|\s*NT\s*$/, "")
     .replace(/\s*[|-]\s*NRC\s*$/i, "")
+    .replace(/\s*\|\s*SpoorPro\.nl\s*$/i, "")
     .trim();
 }
 
@@ -593,14 +607,27 @@ function stripTruncatedSocialTitles(document: Document) {
 const CHROME_HEADING =
   /^(lees meer|lees ook|meer lezen|leestips|gerelateerd|gerelateerde artikelen|volg .+ op sociale media|volg ons( op sociale media)?|promoted content|follow the topics in this article|comment guidelines|latest from .+|abonneer nu.*|kies uw abonnement|dit artikel gratis lezen\?)$/i;
 
+/** True while `node` still hangs off `root` (not inside a removed subtree). */
+function isAttached(node: { parentNode: unknown }, root: unknown): boolean {
+  let current = node.parentNode as { parentNode: unknown } | null;
+  while (current) {
+    if (current === root) return true;
+    current = current.parentNode as { parentNode: unknown } | null;
+  }
+  return false;
+}
+
 /**
  * Drop end-of-article promo blocks ("Lees meer", "Volg … op sociale media",
- * NT's "Abonneer nu …" subscription wall) and everything after the first
- * matching heading.
+ * NT's "Abonneer nu …" subscription wall) and everything after each matching
+ * heading. Every match is handled, not just the first: SpoorPro nests "Kies uw
+ * abonnement" in a sibling branch of its "Abonneer nu" heading, out of reach of
+ * the first cut.
  */
 function removeChromeTail(root: ReturnType<typeof parse>) {
   const headings = root.querySelectorAll("h2, h3");
   for (const heading of headings) {
+    if (!isAttached(heading, root)) continue;
     const text = heading.textContent.replace(/\s+/g, " ").trim();
     if (!CHROME_HEADING.test(text)) continue;
 
@@ -628,7 +655,6 @@ function removeChromeTail(root: ReturnType<typeof parse>) {
       sibling.remove();
       sibling = next;
     }
-    break;
   }
 }
 
@@ -1045,7 +1071,7 @@ export async function extractNativeArticle(
   const headingTitle =
     clone.querySelector("h1")?.textContent?.replace(/\s+/g, " ").trim() || "";
   // Capture byline before stripping the DPG author/date chrome cluster.
-  const hintByline = extractByline(clone, hints?.bylineSelector);
+  const hintByline = extractByline(clone, hints?.bylineSelector, content);
   removeAuthorMetaChrome(clone);
 
   ensureBaseHref(document, baseURL);

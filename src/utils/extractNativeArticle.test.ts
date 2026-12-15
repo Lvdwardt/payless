@@ -566,6 +566,64 @@ describe("extractNativeArticle", () => {
     expect(result.article.content).not.toContain("culturele hoogtepunten");
   });
 
+  test("extracts the SpoorPro fixture and strips the nested subscription wall", async () => {
+    const html = readFixture("spoorpro-jantje-lacht.content.html");
+
+    const result = await extractNativeArticle(html, {
+      host: "www.spoorpro.nl",
+      baseURL: "https://archive.is/RETqq",
+    });
+
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+
+    expect(result.article.title).toBe(
+      "‘Jantje lacht, Jantje huilt’ in het spoorgoederenvervoer"
+    );
+    // The author box sits after the story's <article>, labelled "Auteur: …".
+    expect(result.article.byline).toBe("Jeroen Baldwin");
+    expect(result.article.textContent).toContain("Geef Tegengas");
+    expect(result.article.textContent).toContain(
+      "gekoppeld aan mensenrechtenschendingen"
+    );
+    expect(result.article.content).toContain(
+      '<figure data-payless-lead="true"><img src="https://archive.is/RETqq/44e7350b44db6bc722dcb7efcd359f83abc46696.jpg"'
+    );
+    // The "Onderwerpen:" tag list must not be mistaken for the dek.
+    expect(result.article.content).not.toContain("Onderwerpen");
+    expect(result.article.content).not.toContain("spoorblokkade");
+    // "Kies uw abonnement" sits in a sibling branch of the "Abonneer nu"
+    // heading, so every chrome heading has to be cut, not just the first.
+    expect(result.article.content).not.toContain("Abonneer nu");
+    expect(result.article.content).not.toContain("Kies uw abonnement");
+    expect(result.article.content).not.toContain("gratis lezen");
+    expect(result.article.content).not.toContain("Meer nieuws");
+    expect(result.article.content).not.toContain("Reageer ook");
+    expect(result.article.content).not.toContain("WhatsApp");
+  });
+
+  test("takes a SpoorPro desk credit without an author link as the byline", async () => {
+    const html = readFixture("spoorpro-kim-gevolgen.content.html");
+
+    const result = await extractNativeArticle(html, {
+      host: "www.spoorpro.nl",
+      baseURL: "https://archive.is/Dpzte",
+    });
+
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+
+    expect(result.article.title).toBe(
+      "KiM: gevolgen liberalisering van het spoor kunnen tientallen jaren aanhouden"
+    );
+    expect(result.article.byline).toBe("PMG Newsdesk/AM");
+    expect(result.article.content).toContain("<h2>Oog hebben voor verliezers</h2>");
+    expect(result.article.content).toContain("<h2>Flexibel en koersvast tegelijk</h2>");
+    expect(result.article.textContent).toContain("onnodige bijsturing");
+    expect(result.article.content).not.toContain("Kies uw abonnement");
+    expect(result.article.content).not.toContain("Limburg ziet te veel");
+  });
+
   test("promotes the NT h2 headline and strips the subscription wall", async () => {
     const paragraphs = Array.from(
       { length: 6 },

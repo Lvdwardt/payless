@@ -275,5 +275,63 @@
       "Chrome: dmt-util-bar (Luister / Geef cadeau / Deel / Leeslijst / Downloaden), 'Zoom in' figure button, publish date + reading time",
       "No legacy zap file; native hints only"
     ]
+  },
+  "spoorpro-jantje-lacht": {
+    "original": "https://www.spoorpro.nl/goederenvervoer/2026/12/14/jantje-lacht-jantje-huilt-in-het-spoorgoederenvervoer/",
+    "snapshot": "https://archive.is/RETqq",
+    "status": 200,
+    "captcha": false,
+    "bytes": 692539,
+    "titles": [
+      "\u2018Jantje lacht, Jantje huilt\u2019 in het spoorgoederenvervoer | SpoorPro.nl"
+    ],
+    "h1s": [
+      "\u2018Jantje lacht, Jantje huilt\u2019 in het spoorgoederenvervoer"
+    ],
+    "interesting_ids": [
+      "CONTENT",
+      "content-column",
+      "hero-image",
+      "sidebar-column"
+    ],
+    "content_fixture": "spoorpro-jantje-lacht.content.html",
+    "content_bytes": 171107,
+    "notes": [
+      "SpoorPro (www.spoorpro.nl, ProMedia). Snapshot https://archive.is/RETqq",
+      "Article root: first <article> under main#content-column inside archive #CONTENT; real <h1>",
+      "Subscription wall nests 'Kies uw abonnement' in a sibling branch of the 'Abonneer nu' h2 - removeChromeTail cuts every chrome heading",
+      "Tag list (a[rel=tag]) and #socialmedia removed so the tags don't become the dek",
+      "Author box '<h4>Auteur: ...</h4>' is a sibling after the article; bylineSelector is looked up in the whole snapshot",
+      "Byline linked to /author/jeroen/"
+    ]
+  },
+  "spoorpro-kim-gevolgen": {
+    "original": "https://www.spoorpro.nl/marktordening/2026/12/14/kim-gevolgen-liberalisering-van-het-spoor-kunnen-tientallen-jaren-aanhouden/",
+    "snapshot": "https://archive.is/Dpzte",
+    "status": 200,
+    "captcha": false,
+    "bytes": 686744,
+    "titles": [
+      "KiM: gevolgen liberalisering van het spoor kunnen tientallen jaren aanhouden | SpoorPro.nl"
+    ],
+    "h1s": [
+      "KiM: gevolgen liberalisering van het spoor kunnen tientallen jaren aanhouden"
+    ],
+    "interesting_ids": [
+      "CONTENT",
+      "content-column",
+      "hero-image",
+      "sidebar-column"
+    ],
+    "content_fixture": "spoorpro-kim-gevolgen.content.html",
+    "content_bytes": 164791,
+    "notes": [
+      "SpoorPro (www.spoorpro.nl, ProMedia). Snapshot https://archive.is/Dpzte",
+      "Article root: first <article> under main#content-column inside archive #CONTENT; real <h1>",
+      "Subscription wall nests 'Kies uw abonnement' in a sibling branch of the 'Abonneer nu' h2 - removeChromeTail cuts every chrome heading",
+      "Tag list (a[rel=tag]) and #socialmedia removed so the tags don't become the dek",
+      "Author box '<h4>Auteur: ...</h4>' is a sibling after the article; bylineSelector is looked up in the whole snapshot",
+      "Byline is an unlinked desk credit (PMG Newsdesk/AM)"
+    ]
   }
 }

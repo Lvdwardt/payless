@@ -21,6 +21,7 @@ const FT_HOST = "www.ft.com";
 const QUOTE_HOST = "www.quotenet.nl";
 const NT_HOST = "www.nt.nl";
 const NRC_HOST = "www.nrc.nl";
+const SPOORPRO_HOST = "www.spoorpro.nl";
 
 /** DPG-family hosts that share the `#article-content` article root
  * (regional AD titles + Trouw + Volkskrant + Parool). Verified per-host via fixtures. */
@@ -41,6 +42,7 @@ export const nativeMigratedHosts: string[] = [
   QUOTE_HOST,
   NT_HOST,
   NRC_HOST,
+  SPOORPRO_HOST,
 ];
 
 const dpgHints: NativeSiteHints = {
@@ -99,6 +101,21 @@ const nrcHints: NativeSiteHints = {
     'ul[aria-label="Artikel- en auteursinformatie"] span[slot="trigger"]',
 };
 
+/** SpoorPro (ProMedia, like NT but a different theme): the story is the first
+ * `<article>` under `main#content-column`, with a real `<h1>` and the hero in
+ * `figure#hero-image`. The "Meer nieuws" cards are later `<article>`s in the
+ * same `main`, and the sidebar is `aside#sidebar-column`. The author box
+ * ("Auteur: …") is a sibling *after* the article, so the byline hint is looked
+ * up in the whole snapshot. */
+const spoorproHints: NativeSiteHints = {
+  // Single selector on purpose — see the NT note on `querySelector` order.
+  rootSelector: "main#content-column article",
+  // The "Onderwerpen:" tag list and share row trail the body inside the
+  // article; left in, the tag list is short enough to pass for the dek.
+  removeSelectors: ['a[rel="tag"]', "#socialmedia"],
+  bylineSelector: "main#content-column article + div h4",
+};
+
 export function isNativeMigratedHost(host: string): boolean {
   return nativeMigratedHosts.includes(host);
 }
@@ -121,6 +138,9 @@ export function getNativeSiteHints(host: string): NativeSiteHints | undefined {
   }
   if (host === NRC_HOST) {
     return nrcHints;
+  }
+  if (host === SPOORPRO_HOST) {
+    return spoorproHints;
   }
   return undefined;
 }
