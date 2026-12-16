@@ -39,6 +39,10 @@ function proxyUsable(): boolean {
   return Boolean(PROXY_BASE);
 }
 
+export function getArchiveProxyBase(): string {
+  return PROXY_BASE;
+}
+
 function getStoredSid(): string | null {
   try {
     return sessionStorage.getItem(SID_KEY);

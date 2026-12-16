@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { getArchiveLink } from "@/utils/getArchiveLink";
 import getArticle from "@/utils/getArticle";
 import getNativeArticle from "@/utils/getNativeArticle";
-import { isNativeMigratedHost } from "@/data/nativeSites";
+import { isNativeMigratedHost, isPublisherDataHost } from "@/data/nativeSites";
+import { getPublisherArticle } from "@/utils/getPublisherArticle";
 import {
   ARCHIVE_BASE,
   buildArchiveChallengeUrl,
@@ -28,6 +29,21 @@ async function resolveArticle(
   url: string,
   experience: ReaderExperience
 ): Promise<ArticleState> {
+  const host = new URL(url).hostname;
+
+  if (experience === "native" && isPublisherDataHost(host)) {
+    const article = await getPublisherArticle(url);
+    if (article) {
+      return {
+        status: "ready",
+        mode: "native",
+        article,
+        archiveLink: url,
+        partial: false,
+      };
+    }
+  }
+
   const archiveLink = await getArchiveLink(url);
 
   if (archiveLink.status === "captcha") {
@@ -46,7 +62,6 @@ async function resolveArticle(
     return { status: "not_archived" };
   }
 
-  const host = new URL(url).hostname;
   const useNative = experience === "native" && isNativeMigratedHost(host);
 
   if (useNative) {

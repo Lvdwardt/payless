@@ -19,6 +19,17 @@ interface NativeArticleReaderProps {
  * Gotham draws U+00A0 (NBSP) with a ~450px advance — it looks like a hole in
  * the line ("verduidelijken······dat"). Collapse every NBSP form to a normal space.
  */
+function sourceLinkLabel(link: string): string {
+  try {
+    const host = new URL(link).hostname;
+    return /(^|\.)archive\.(is|ph|today|vn|fo|md|li)$/i.test(host)
+      ? "View on archive.today"
+      : `View on ${host.replace(/^www\./, "")}`;
+  } catch {
+    return "View on archive.today";
+  }
+}
+
 function prepareContentHtml(html: string): string {
   return html
     .replace(/&nbsp;/gi, " ")
@@ -81,7 +92,7 @@ export function NativeArticleReader({
           className="text-primary hover:underline transition-colors"
           onClick={handleViewArchiveClick}
         >
-          View on archive.today
+          {sourceLinkLabel(articleLink)}
         </a>
 
         <div
