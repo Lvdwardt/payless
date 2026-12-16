@@ -10,7 +10,8 @@ type NextDataSource = {
 
 // Telegraaf's Cloudflare 403s Bun, Node and Chromium TLS from the VPS; only a Safari fingerprint passes.
 const CURL_BIN = process.env.CURL_IMPERSONATE_BIN || "curl_safari270";
-const CURL_TIMEOUT_SECONDS = "20";
+const CURL_TIMEOUT_SECONDS = "15";
+const MAX_ATTEMPTS = 3;
 
 const SOURCES: Record<string, NextDataSource> = {
   "www.telegraaf.nl": {
@@ -60,36 +61,35 @@ export async function handleNextData(request: Request): Promise<Response> {
 
 async function fetchStory(url: URL): Promise<MediahuisStory | null> {
   const { cookie } = SOURCES[url.hostname];
-  const cachedBuildId = buildIds.get(url.hostname);
+  const statuses: string[] = [];
 
-  if (cachedBuildId) {
-    const story = await fetchDataRoute(url, cachedBuildId, cookie);
-    if (story) return story;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    let buildId = buildIds.get(url.hostname);
+    if (!buildId) {
+      const page = await impersonatedGet(`${url.origin}${url.pathname}`, cookie);
+      buildId = page.status === 200 ? parseBuildId(page.body) : "";
+      statuses.push(`html:${page.status}`);
+      if (!buildId) continue;
+      buildIds.set(url.hostname, buildId);
+    }
+
+    const data = await impersonatedGet(
+      `${url.origin}/_next/data/${buildId}${url.pathname}.json`,
+      cookie
+    );
+    statuses.push(`data:${data.status}`);
+    if (data.status === 404) buildIds.delete(url.hostname);
+    if (data.status !== 200) continue;
+
+    try {
+      return toMediahuisStory(JSON.parse(data.body));
+    } catch {
+      return null;
+    }
   }
 
-  const page = await impersonatedGet(`${url.origin}${url.pathname}`, cookie);
-  const buildId = page.status === 200 ? parseBuildId(page.body) : "";
-  if (!buildId || buildId === cachedBuildId) return null;
-
-  buildIds.set(url.hostname, buildId);
-  return fetchDataRoute(url, buildId, cookie);
-}
-
-async function fetchDataRoute(
-  url: URL,
-  buildId: string,
-  cookie: string
-): Promise<MediahuisStory | null> {
-  const response = await impersonatedGet(
-    `${url.origin}/_next/data/${buildId}${url.pathname}.json`,
-    cookie
-  );
-  if (response.status !== 200) return null;
-  try {
-    return toMediahuisStory(JSON.parse(response.body));
-  } catch {
-    return null;
-  }
+  console.warn("[next-data]", url.pathname, statuses.join(" "));
+  return null;
 }
 
 function parseBuildId(html: string): string {
