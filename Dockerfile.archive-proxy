@@ -13,6 +13,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       xvfb x11vnc x11-utils fluxbox novnc websockify curl unzip ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
+# curl-impersonate: Telegraaf's Cloudflare only lets a browser TLS fingerprint through (server/next-data.ts).
+ARG CURL_IMPERSONATE_VERSION=v2.4.2
+RUN arch="$(uname -m)" && \
+    curl -fsSL "https://github.com/lexiforest/curl-impersonate/releases/download/${CURL_IMPERSONATE_VERSION}/curl-impersonate-${CURL_IMPERSONATE_VERSION}.${arch}-linux-gnu.tar.gz" \
+      | tar -xz -C /usr/local/bin \
+    && curl_safari270 --version >/dev/null
+
 # Bun runtime.
 RUN curl -fsSL https://bun.sh/install | bash
 ENV PATH="/root/.bun/bin:${PATH}"

@@ -116,6 +116,13 @@ const spoorproHints: NativeSiteHints = {
   bylineSelector: "main#content-column article + div h4",
 };
 
+// Keep in sync with SOURCES in server/next-data.ts.
+const publisherDataHosts: string[] = [TELEGRAAF_HOST];
+
+export function isPublisherDataHost(host: string): boolean {
+  return publisherDataHosts.includes(host);
+}
+
 export function isNativeMigratedHost(host: string): boolean {
   return nativeMigratedHosts.includes(host);
 }

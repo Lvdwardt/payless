@@ -32,6 +32,8 @@ import {
   nativeSolvePage,
 } from "./native-solve-page";
 
+import { handleNextData } from "./next-data";
+
 type Session = {
   touchedAt: number;
   solveStatus: "idle" | "solving" | "awaiting-answer" | "done" | "error";
@@ -177,6 +179,9 @@ const server = Bun.serve({
       }
       if (url.pathname === "/fetch") {
         return cors(await handleFetch(request), request);
+      }
+      if (url.pathname === "/next-data") {
+        return cors(await handleNextData(request), request);
       }
       if (url.pathname === "/solve") {
         return handleSolve(request);
