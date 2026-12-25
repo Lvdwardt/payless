@@ -5,15 +5,7 @@ export type SharePreviewMeta = {
   siteName?: string;
 };
 
-// iMessage, Signal and Telegram identify as one of these too.
-const PREVIEW_BOT_PATTERN =
-  /facebookexternalhit|facebot|twitterbot|slackbot|whatsapp|telegrambot|discordbot|linkedinbot|applebot|skypeuripreview|pinterest|redditbot|embedly|iframely|mastodon|bluesky|cardyb|snapchat|viber|microsoftpreview|googlebot|bingbot/i;
-
 export const FALLBACK_PREVIEW_IMAGE = "/og-image.png";
-
-export function isPreviewBot(userAgent: string | null): boolean {
-  return !!userAgent && PREVIEW_BOT_PATTERN.test(userAgent);
-}
 
 export function publisherName(articleUrl: string): string {
   try {
@@ -23,7 +15,12 @@ export function publisherName(articleUrl: string): string {
   }
 }
 
-export function buildSharePreviewHtml(
+const REPLACED_HEAD_TAGS =
+  /<title>[\s\S]*?<\/title>\s*|<meta\s[^>]*(?:property="og:|name="twitter:|name="description")[^>]*>\s*/g;
+
+/** Swaps the app shell's generic title and share tags for the article's, so link previews show the article. */
+export function injectSharePreview(
+  indexHtml: string,
   meta: SharePreviewMeta | null,
   shareUrl: string,
   articleUrl: string
@@ -51,21 +48,17 @@ export function buildSharePreviewHtml(
     ["name", "twitter:image", image],
   ];
 
-  return `<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<title>${escapeHtml(title)}</title>
-${tags
-  .map(
-    ([attr, key, value]) =>
-      `<meta ${attr}="${key}" content="${escapeHtml(value)}">`
-  )
-  .join("\n")}
-<link rel="canonical" href="${escapeHtml(shareUrl)}">
-</head>
-<body><a href="${escapeHtml(shareUrl)}">${escapeHtml(title)}</a></body>
-</html>`;
+  const previewTags = [
+    `<title>${escapeHtml(title)}</title>`,
+    ...tags.map(
+      ([attr, key, value]) =>
+        `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`
+    ),
+  ].join("\n    ");
+
+  return indexHtml
+    .replace(REPLACED_HEAD_TAGS, "")
+    .replace("</head>", () => `  ${previewTags}\n  </head>`);
 }
 
 function escapeHtml(value: string): string {
