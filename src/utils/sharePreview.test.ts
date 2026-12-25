@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import {
-  buildSharePreviewHtml,
-  isPreviewBot,
-} from "@/utils/sharePreview";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { injectSharePreview } from "@/utils/sharePreview";
 import { isMetaTarget, parsePageMeta } from "../../server/page-meta";
 
 const ARTICLE = "https://www.standaard.be/binnenland/trein/166717983.html";
@@ -49,50 +48,40 @@ describe("isMetaTarget", () => {
   });
 });
 
-describe("isPreviewBot", () => {
-  test("matches link-preview crawlers, not browsers", () => {
-    expect(
-      isPreviewBot(
-        "Mozilla/5.0 (Macintosh) AppleWebKit/601.2.4 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0"
-      )
-    ).toBe(true);
-    expect(isPreviewBot("WhatsApp/2.23.20.0 A")).toBe(true);
-    expect(
-      isPreviewBot(
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1"
-      )
-    ).toBe(false);
-    expect(isPreviewBot(null)).toBe(false);
-  });
-});
+const SHELL = readFileSync(join(import.meta.dir, "..", "..", "index.html"), "utf-8");
 
-describe("buildSharePreviewHtml", () => {
-  test("uses the article's own title, image and site", () => {
-    const html = buildSharePreviewHtml(
+describe("injectSharePreview", () => {
+  test("replaces the shell's generic tags with the article's", () => {
+    const html = injectSharePreview(
+      SHELL,
       {
-        title: 'Trein "Parijs" <start>',
-        description: "Kort",
+        title: 'Trein "Parijs" <start> $& $1',
         image: "https://img.example/a.jpg",
         siteName: "De Standaard",
       },
       SHARE,
       ARTICLE
     );
-    expect(html).toContain(
-      '<meta property="og:title" content="Trein &quot;Parijs&quot; &lt;start&gt;">'
-    );
-    expect(html).toContain('<meta property="og:image" content="https://img.example/a.jpg">');
-    expect(html).toContain('<meta property="og:site_name" content="PayLess · De Standaard">');
-    expect(html).toContain(`<meta property="og:url" content="${SHARE.replace(/&/g, "&amp;")}">`);
+    expect(html).not.toContain("created by LeonvdW");
+    expect(html).not.toContain("Skip the paywall");
+    expect(html.match(/<title>/g)?.length).toBe(1);
+    expect(html.match(/property="og:title"/g)?.length).toBe(1);
+    expect(html.match(/name="description"/g)?.length).toBe(1);
+    expect(html).toContain("<title>Trein &quot;Parijs&quot; &lt;start&gt; $&amp; $1</title>");
+    expect(html).toContain('<meta property="og:image" content="https://img.example/a.jpg" />');
+    expect(html).toContain('<meta property="og:site_name" content="PayLess · De Standaard" />');
+    expect(html).toContain(`<meta property="og:url" content="${SHARE.replace(/&/g, "&amp;")}" />`);
+    expect(html).toContain('<div id="root"></div>');
+    expect(html).toContain('<meta name="theme-color" content="#a96cda" />');
   });
 
   test("falls back to a publisher-named card with the PayLess image", () => {
-    const html = buildSharePreviewHtml(null, SHARE, ARTICLE);
+    const html = injectSharePreview(SHELL, null, SHARE, ARTICLE);
     expect(html).toContain(
-      '<meta property="og:title" content="Read this standaard.be article on PayLess">'
+      '<meta property="og:title" content="Read this standaard.be article on PayLess" />'
     );
     expect(html).toContain(
-      '<meta property="og:image" content="https://payless.leonvdw.nl/og-image.png">'
+      '<meta property="og:image" content="https://payless.leonvdw.nl/og-image.png" />'
     );
   });
 });
