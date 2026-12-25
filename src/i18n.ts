@@ -59,6 +59,8 @@ const resources = {
       "reader.fontSizeLabel": "Font size",
       "reader.fontSizeDecrease": "Decrease font size",
       "reader.fontSizeIncrease": "Increase font size",
+      "reader.share": "Share",
+      "reader.shareCopied": "Link copied",
 
       // Request an article archive.today hasn't saved yet
       "request.title": "Not archived yet",
@@ -137,6 +139,8 @@ const resources = {
       "reader.fontSizeLabel": "Tekstgrootte",
       "reader.fontSizeDecrease": "Tekst verkleinen",
       "reader.fontSizeIncrease": "Tekst vergroten",
+      "reader.share": "Delen",
+      "reader.shareCopied": "Link gekopieerd",
 
       // Artikel aanvragen dat archive.today nog niet heeft
       "request.title": "Nog niet gearchiveerd",
