@@ -112,6 +112,7 @@ the `cf_clearance` cookie expires.
 | `GET /solve-status?sid=` | Poll `idle\|solving\|awaiting-answer\|done\|error` + `mode` + `audioTs` + cookies + `warm`. |
 | `GET /solve-audio?sid=` | The captured reCAPTCHA audio clip (`audio/mpeg`), for the operator to play. |
 | `POST /solve-answer?sid=` | Body `{answer}` — the operator's transcription of the audio (tier 2). |
+| `GET /meta?url=` | The article's own share tags (`og:title`, description, image, site name), for link previews of shared PayLess URLs. Fetched with the Safari fingerprint and Facebook's crawler UA (or the publisher cookie for `/next-data` hosts); cached for an hour. |
 | `GET /next-data?url=` | Full story for publisher-data hosts (Telegraaf, De Standaard), read from the site's own Next.js data route. See below. |
 | `GET /challenge?url=&sid=` | Reverse-proxy an archive page (link-rewritten) — used inside the solve flow. |
 | `GET /vnc/*` | Same-origin noVNC static (proxied from loopback websockify) — tier-3 fallback. |
