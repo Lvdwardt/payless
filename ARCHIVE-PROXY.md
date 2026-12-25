@@ -112,7 +112,7 @@ the `cf_clearance` cookie expires.
 | `GET /solve-status?sid=` | Poll `idle\|solving\|awaiting-answer\|done\|error` + `mode` + `audioTs` + cookies + `warm`. |
 | `GET /solve-audio?sid=` | The captured reCAPTCHA audio clip (`audio/mpeg`), for the operator to play. |
 | `POST /solve-answer?sid=` | Body `{answer}` — the operator's transcription of the audio (tier 2). |
-| `GET /next-data?url=` | Full story for publisher-data hosts (Telegraaf), read from the site's own Next.js data route. See below. |
+| `GET /next-data?url=` | Full story for publisher-data hosts (Telegraaf, De Standaard), read from the site's own Next.js data route. See below. |
 | `GET /challenge?url=&sid=` | Reverse-proxy an archive page (link-rewritten) — used inside the solve flow. |
 | `GET /vnc/*` | Same-origin noVNC static (proxied from loopback websockify) — tier-3 fallback. |
 | `WS /vnc/websockify/<token>` | Gated VNC bridge — only opens for a live solve token. |
@@ -120,7 +120,8 @@ the `cf_clearance` cookie expires.
 
 ### Publisher data route (`/next-data`)
 
-Telegraaf's archive.today snapshot is paywalled, but the site is Next.js and
+Mediahuis titles (Telegraaf, De Standaard) have paywalled archive.today
+snapshots, but the sites are Next.js and
 `/_next/data/<buildId><path>.json` returns the whole story (every paragraph,
 subhead and image) as JSON. The proxy fetches the article HTML once to learn the
 `buildId` (cached per host, refreshed when the data route stops answering),
@@ -134,7 +135,9 @@ Two things are required, both found by testing from the VPS:
   Chrome profiles of curl-impersonate and even headful Chromium from the VPS
   IP. `curl_safari270` (curl-impersonate) passes, so the image ships it.
 - **The `ciam_…_silent_auth` cookie.** Without it the HTML 302s to
-  `auth.mediahuis.com` and there is no `buildId` to read.
+  `auth.mediahuis.com` and there is no `buildId` to read. The uuid is the
+  site's Mediahuis `client_id`, which differs per title; read it from that
+  redirect URL when adding a site.
 
 Hosts and cookies live in `server/next-data.ts`; the app's matching list is
 `publisherDataHosts` in `src/data/nativeSites.ts`.
@@ -173,5 +176,5 @@ challenge to the VPS IP, so the driven tiers below only waste time. Set
 | `AUDIO_SOLVE` | _(unset)_ | `1` = try the driven audio solve before noVNC. Off by default: the VPS IP gets image-only challenges. |
 | `OPENAI_API_KEY` | _(unset)_ | Enables tier-1 auto-transcription (Whisper) of the audio challenge. Unset = skip to manual audio. |
 | `TRANSCRIBE_MODEL` | `whisper-1` | STT model used when `OPENAI_API_KEY` is set. |
-| `CURL_IMPERSONATE_BIN` | `curl_safari270` | curl-impersonate wrapper used by `/next-data`. Locally, put the macOS build on `PATH` or `/next-data` returns `502` and the app uses archive.today. |
+| `CURL_IMPERSONATE_BIN` | `curl_safari270` | curl-impersonate wrapper used by `/next-data`. Locally, put the macOS build on `PATH` or  `/next-data` returns `502` and the app uses archive.today. |
 | `CHROME_PATH` | _(unset)_ | Override Chromium binary; base image auto-detects. |

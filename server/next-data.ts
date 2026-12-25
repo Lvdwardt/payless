@@ -8,7 +8,7 @@ type NextDataSource = {
   cookie: string;
 };
 
-// Telegraaf's Cloudflare 403s Bun, Node and Chromium TLS from the VPS; only a Safari fingerprint passes.
+// Mediahuis' Cloudflare 403s Bun, Node and Chromium TLS from the VPS; only a Safari fingerprint passes.
 const CURL_BIN = process.env.CURL_IMPERSONATE_BIN || "curl_safari270";
 const CURL_TIMEOUT_SECONDS = "15";
 const MAX_ATTEMPTS = 3;
@@ -17,6 +17,10 @@ const SOURCES: Record<string, NextDataSource> = {
   "www.telegraaf.nl": {
     cookie:
       "ciam_db28cc96-9157-408f-bfac-6ef79662b3c5_silent_auth=9999999999999",
+  },
+  "www.standaard.be": {
+    cookie:
+      "ciam_544fcad6-4c7f-47fb-8b21-0c8021356f11_silent_auth=9999999999999",
   },
 };
 

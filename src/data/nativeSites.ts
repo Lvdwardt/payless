@@ -14,6 +14,7 @@ export type NativeSiteHints = {
 };
 
 const TELEGRAAF_HOST = "www.telegraaf.nl";
+const STANDAARD_HOST = "www.standaard.be";
 const TROUW_HOST = "www.trouw.nl";
 const VOLKSKRANT_HOST = "www.volkskrant.nl";
 const PAROOL_HOST = "www.parool.nl";
@@ -117,7 +118,7 @@ const spoorproHints: NativeSiteHints = {
 };
 
 // Keep in sync with SOURCES in server/next-data.ts.
-const publisherDataHosts: string[] = [TELEGRAAF_HOST];
+const publisherDataHosts: string[] = [TELEGRAAF_HOST, STANDAARD_HOST];
 
 export function isPublisherDataHost(host: string): boolean {
   return publisherDataHosts.includes(host);

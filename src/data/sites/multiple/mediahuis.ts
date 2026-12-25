@@ -11,7 +11,6 @@ export const mediahuis: MultipleSites = {
     "www.lc.nl",
     "www.dvhn.nl",
     "frieschdagblad.nl",
-    "www.standaard.be",
   ],
   rules: {
     removeRules: [
