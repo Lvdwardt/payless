@@ -1,0 +1,220 @@
+{
+  "title": "Zelfs de conducteur hield het halfweg voor bekeken: nieuwe trein van Antwerpen naar Parijs kent dramatische start ",
+  "published": "2026-12-24T15:05:26.000Z",
+  "authors": [
+    "Pieter Van Maele"
+  ],
+  "elements": [
+    {
+      "id": "ece-auto-gen-e90daeb6-0eaa-4118-b5d5-08ba1be741d3",
+      "type": "headline",
+      "fields": [
+        {
+          "name": "headline",
+          "value": "Zelfs de conducteur hield het halfweg voor bekeken: nieuwe trein van Antwerpen naar Parijs kent dramatische start ",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "id": "ece-auto-gen-2e2af804-90f2-4e7d-b2b3-e82649e8a143",
+      "type": "intro",
+      "fields": [
+        {
+          "name": "intro",
+          "value": "Technische defecten, vertragingen, onvoorziene omleidingen, kwade passagiers. De eerste week van de nieuwe budgettrein die vanuit Amsterdam via Antwerpen naar Parijs rijdt, liep – op zijn zachtst gezegd – niet over rozen. ",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "id": "ece-auto-gen-bd363a1b-872e-4c37-a634-ff8cd8c87bdb",
+      "type": "hero_media",
+      "fields": [
+        {
+          "name": "caption",
+          "value": "De allereerste rit naar Parijs van de nieuwe GoVolta-trein verliep nog relatief vlekkeloos.",
+          "annotations": []
+        },
+        {
+          "name": "credit",
+          "value": "belga",
+          "annotations": []
+        },
+        {
+          "name": "alttext",
+          "value": "the arrival of a GoVolta train towards Paris, at the Antwerpen-Centraal railway station on Monday 14 December 2026. Dutch railway company GoVolta launched its first international train with stops in Belgium.\nBELGA PHOTO JONAS ROOSENS",
+          "annotations": []
+        }
+      ],
+      "picture": {
+        "src": "https://prod-img.standaard.be/public/nieuws/mmzwzp-file88wc4jyba69ffy4tkav/alternates/BASE_WIDTH/file88wc4jyba69ffy4tkav",
+        "width": 2000,
+        "height": 1333
+      }
+    },
+    {
+      "id": "ece-auto-gen-b18676c7-05ca-4ef6-94e1-9f67249a3116",
+      "type": "paragraph",
+      "fields": [
+        {
+          "name": "paragraph",
+          "value": "Voor een spotprijs vanaf 10 euro van Antwerpen naar Parijs, met die belofte probeert de Nederlandse start-up GoVolta sinds vorige week reizigers naar zijn nieuwe budgettrein te lokken. Die spoort van Amsterdam, via Antwerpen en Gent, in iets meer dan zeven uur naar Parijs. Een pak trager dan de Eurostar, maar ook een flink stuk goedkoper. Of zoals ceo Hessel Winkelman het een week geleden zei aan de journalisten die meereisden op de inaugurele trip: “Geen luxe, geen snelheid en geen nieuwe wagons, maar wel goedkoop van A naar B.”",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "id": "88ce82fd-4ad3-414f-979e-4beca9b41de1",
+      "type": "paragraph",
+      "fields": [
+        {
+          "name": "paragraph",
+          "value": "Al blijkt ook dat laatste, reizen van A naar B, in de realiteit flink te kunnen tegenvallen. In haar eerste week had de nieuwe treinverbinding af te rekenen met meerdere technische defecten, lange vertragingen, onverwachte omleidingen en zelfs een conducteur die er halfweg de brui aan gaf – met heel wat kwade passagiers als gevolg. Dat blijkt uit een reconstructie van het Belgische mobiliteitsplatform Mobilithib, berichtgeving van Nederlandse media en talloze online getuigenissen van gedupeerde reizigers. De Standaard vroeg GoVolta telefonisch, via Whatsapp en via e-mail meermaals om een reactie, maar het bedrijf was donderdag niet bereikbaar.",
+          "annotations": [
+            {
+              "index": 353,
+              "length": 62,
+              "name": "inline_link",
+              "value": "f3db99c3-7f87-4f99-8477-fca4195ddd1a"
+            },
+            {
+              "index": 405,
+              "length": 10,
+              "name": "italic",
+              "value": "true"
+            },
+            {
+              "index": 511,
+              "length": 12,
+              "name": "italic",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0e586b41-8784-4d48-81c5-3d2318f06081",
+      "type": "paragraph",
+      "fields": [
+        {
+          "name": "paragraph",
+          "value": "Verliep de inaugurele trip op maandag 14 december nog redelijk vlekkeloos – behalve een overstroomde wc op de heenweg, en een klein uur vertraging door een technisch probleem met de locomotief op de terugweg – dan was er de daaropvolgende dagen veel meer miserie. Als gevolg van een alweer defecte locomotief hield de trein op dag twee halt in Moeskroen, waarna alle passagiers moesten overstappen op een bus. Die bracht hen vervolgens naar de luchthaven Charles de Gaulle, en niet naar het centrum van Parijs, zoals de bedoeling was. Ook voor de terugrit moesten de passagiers eerst een bus van de Parijse luchthaven naar Moeskroen nemen, om pas daar weer op de trein te kunnen stappen.",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "id": "8bf73eb5-1821-49bf-a566-fb76ab32712f",
+      "type": "sub_head",
+      "fields": [
+        {
+          "name": "subhead",
+          "value": "Afvalwater op de sporen",
+          "annotations": []
+        },
+        {
+          "name": "headingSizes",
+          "value": "Sm",
+          "annotations": []
+        },
+        {
+          "name": "listicle",
+          "value": "none",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "id": "dfc9f330-279b-4fbf-8792-2d5f50f4536f",
+      "type": "paragraph",
+      "fields": [
+        {
+          "name": "paragraph",
+          "value": "Op donderdag 17 december was de budgetboemel van GoVolta – zoals alle treinen die er die dag langs moesten – het slachtoffer van een beschadigde bovenleiding in Essen. Natuurlijk niet de schuld van het bedrijf zelf, wel mochten de treinen van GoVolta geen gebruik maken van de omleiding via de hogesnelheidslijn van Antwerpen naar Breda. Volgens Mobilithib komt dat doordat het Nederlandse spoorbedrijf stokoude Belgische wagons uit de jaren tachtig gebruikt, die het afvalwater uit de toiletten rechtstreeks op de sporen dumpt – en die zijn niet toegelaten op de moderne hogesnelheidslijn. Kortom: alle passagiers die toch nog tot in Nederland wilden raken, moesten die dag overstappen op een moderne trein van de concurrentie.",
+          "annotations": [
+            {
+              "index": 346,
+              "length": 11,
+              "name": "italic",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c661462f-7e6d-4877-a28f-895b4b91a8ad",
+      "type": "paragraph",
+      "fields": [
+        {
+          "name": "paragraph",
+          "value": "De daaropvolgende dag, op vrijdag 18 december, verliep de treinrit nog absurder. Opnieuw volgens Mobilithib was er tijdens de terugreis naar Amsterdam, ter hoogte van Gent, alweer een probleem met de locomotief. Het duurde bijna twee uur voor een vervanglocomotief ter plaatse raakte, waarop de conducteur na de sterk vertraagde aankomst in Antwerpen besloot zijn shift te beëindigen en niet verder door te reizen. Door de vertraging zou hij namelijk de nacht moeten doorbrengen in Amsterdam, maar daar was voor hem geen hotelkamer geboekt. Zonder treinbegeleider konden ook de passagiers niet doorreizen met GoVolta, en moesten zij alweer uitwijken naar een trein van de concurrentie.",
+          "annotations": [
+            {
+              "index": 97,
+              "length": 10,
+              "name": "italic",
+              "value": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "0a4faafd-1454-4faa-8007-d79625ae9455",
+      "type": "sub_head",
+      "fields": [
+        {
+          "name": "subhead",
+          "value": "Risicovolle belegging",
+          "annotations": []
+        },
+        {
+          "name": "headingSizes",
+          "value": "Sm",
+          "annotations": []
+        },
+        {
+          "name": "listicle",
+          "value": "none",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "id": "a683aabe-051d-4ce5-b9fd-fc91addf39e0",
+      "type": "paragraph",
+      "fields": [
+        {
+          "name": "paragraph",
+          "value": "Op sociale media en op reviewsites als Trustpilot wordt GoVolta intussen overspoeld met klachten van ontevreden reizigers. Dat kan het treinbedrijf missen als kiespijn. Opgericht in november 2025 door de Nederlandse zakenpartners en oud-klasgenoten Hessel Winkelman (34) en Maarten Bastian (34), wil GoVolta na een verlieslatend 2026 volgend jaar al 6 miljoen euro nettowinst boeken. In elk geval is dat het vooruitzicht waarmee de start-up nu via crowdfunding (erg risicovolle) aandelen en obligaties verkoopt. In ruil belooft het op die obligatie een opbrengst van 10 procent rente per jaar. Het ondernemersduo, dat samen ook fitnesscentra en een reisbureau bezit, wist op die manier al bijna 2,5 miljoen euro op te halen.",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "id": "f3bd2fcd-3d79-4a54-a316-4bf25b072860",
+      "type": "paragraph",
+      "fields": [
+        {
+          "name": "paragraph",
+          "value": "Behalve de route naar Parijs exploiteert het vervoersbedrijf ook een trein naar Berlijn. De begin 2026 gelanceerde route naar Hamburg werd na enkele maanden alweer geschrapt, wegens een te lage bezetting. Naar eigen zeggen zijn de treinen richting Berlijn wel voor 80 procent volgeboekt. Tegelijk besloot GoVolta om vanaf januari het aantal aangeboden treinritten terug te schroeven, zodat het meer tijd heeft om de rijtuigen te onderhouden. Het hoopt zo het aantal technische problemen terug te dringen.",
+          "annotations": []
+        }
+      ]
+    },
+    {
+      "id": "bca0e51b-2e71-4401-968a-87133dc943a8",
+      "type": "paragraph",
+      "fields": [
+        {
+          "name": "paragraph",
+          "value": "Het treinbedrijf ligt op dit moment onder een vergrootglas van de Inspectie Leefomgeving en Transport (ILT), de toezichthouder van het Nederlandse ministerie van Infrastructuur. Die verwacht van GoVolta dat het bij vertragingen de gestrande reizigers beter informeert en hen nadien sneller terugbetaalt dan nu het geval is. Volgens de ILT zette GoVolta de afgelopen maanden weliswaar stappen vooruit, maar zijn die “nog onvoldoende”.",
+          "annotations": []
+        }
+      ]
+    }
+  ]
+}

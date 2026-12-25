@@ -43,6 +43,28 @@ describe("buildMediahuisArticle", () => {
     );
   });
 
+  test("renders a De Standaard story from the same data shape", () => {
+    const standaard = JSON.parse(
+      readFileSync(
+        join(
+          import.meta.dir,
+          "__fixtures__",
+          "articles",
+          "standaard-govolta.next-data.json"
+        ),
+        "utf-8"
+      )
+    ) as MediahuisStory;
+    const article = buildMediahuisArticle(standaard);
+    if (!article) throw new Error("expected article");
+
+    expect(article.byline).toBe("Pieter Van Maele");
+    expect(article.content.match(/<p>/g)?.length).toBe(8);
+    expect(article.content.match(/<h2>/g)?.length).toBe(2);
+    expect(article.content).toContain('data-payless-lead="true"');
+    expect(article.textContent).toContain("nog onvoldoende");
+  });
+
   test("renders gallery children in place, once", () => {
     const article = buildMediahuisArticle(fixture);
     if (!article) throw new Error("expected article");

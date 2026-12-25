@@ -8,6 +8,9 @@ import { PartialSnapshotNotice } from "@/components/partial-snapshot-notice";
 import type { NativeArticle } from "@/types/article";
 import type { ReaderExperience } from "@/types/reader-experience";
 
+// archive.today snapshots render 1024px wide; this floor lets them fit a 360px phone.
+const MIN_ZOOM = 0.34;
+
 interface ArticleReaderProps {
   mode: "legacy" | "native";
   articleHtml: string;
@@ -139,7 +142,7 @@ function LegacyArticleReader({
         // Slight under-zoom avoids residual horizontal overflow from
         // subpixels / late layout that still forces a pinch zoom-out.
         const zoomLevel = (availableWidth / contentWidth) * 0.98;
-        html.style.zoom = `${Math.max(0.45, Math.min(1, zoomLevel))}`;
+        html.style.zoom = `${Math.max(MIN_ZOOM, Math.min(1, zoomLevel))}`;
       } else {
         html.style.zoom = "1";
       }
@@ -242,7 +245,7 @@ function LegacyArticleReader({
       </div>
 
       <article
-        className="flex lg:justify-center revert-box-sizing"
+        className="flex lg:justify-center revert-box-sizing bg-white text-neutral-900"
         dangerouslySetInnerHTML={{ __html: article }}
         role="main"
         aria-label="Article content"
