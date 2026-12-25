@@ -11,7 +11,8 @@ type NextDataSource = {
 // Mediahuis' Cloudflare 403s Bun, Node and Chromium TLS from the VPS; only a Safari fingerprint passes.
 const CURL_BIN = process.env.CURL_IMPERSONATE_BIN || "curl_safari270";
 const CURL_TIMEOUT_SECONDS = "15";
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 5;
+const RETRY_DELAY_MS = 250;
 
 const SOURCES: Record<string, NextDataSource> = {
   "www.telegraaf.nl": {
@@ -68,6 +69,7 @@ async function fetchStory(url: URL): Promise<MediahuisStory | null> {
   const statuses: string[] = [];
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    if (attempt > 0) await Bun.sleep(RETRY_DELAY_MS);
     let buildId = buildIds.get(url.hostname);
     if (!buildId) {
       const page = await impersonatedGet(`${url.origin}${url.pathname}`, cookie);
