@@ -36,9 +36,12 @@ function App() {
 
   const hasArticle = mode === "native" ? !!nativeArticle : !!articleHtml;
 
-  const pageTitle = hasArticle
-    ? "PayLess - Article Reader"
-    : "PayLess - Skip the Paywall";
+  const articleTitle = mode === "native" ? nativeArticle?.title : undefined;
+  const pageTitle = articleTitle
+    ? `${articleTitle} · PayLess`
+    : hasArticle
+      ? "PayLess - Article Reader"
+      : "PayLess - Skip the Paywall";
   const pageDescription = hasArticle
     ? "Reading article with PayLess paywall bypass tool"
     : "The easiest way to skip the paywall and read articles for free";

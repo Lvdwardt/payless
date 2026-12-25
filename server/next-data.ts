@@ -3,14 +3,12 @@ import type {
   MediahuisField,
   MediahuisStory,
 } from "../src/types/mediahuis";
+import { impersonatedGet } from "./impersonated-get";
 
 type NextDataSource = {
   cookie: string;
 };
 
-// Mediahuis' Cloudflare 403s Bun, Node and Chromium TLS from the VPS; only a Safari fingerprint passes.
-const CURL_BIN = process.env.CURL_IMPERSONATE_BIN || "curl_safari270";
-const CURL_TIMEOUT_SECONDS = "15";
 const MAX_ATTEMPTS = 5;
 const RETRY_DELAY_MS = 250;
 
@@ -36,6 +34,10 @@ const KEPT_ELEMENT_TYPES = new Set([
 ]);
 
 const buildIds = new Map<string, string>();
+
+export function publisherCookie(host: string): string | undefined {
+  return SOURCES[host]?.cookie;
+}
 
 export function isNextDataUrl(target: string): boolean {
   try {
@@ -72,7 +74,7 @@ async function fetchStory(url: URL): Promise<MediahuisStory | null> {
     if (attempt > 0) await Bun.sleep(RETRY_DELAY_MS);
     let buildId = buildIds.get(url.hostname);
     if (!buildId) {
-      const page = await impersonatedGet(`${url.origin}${url.pathname}`, cookie);
+      const page = await impersonatedGet(`${url.origin}${url.pathname}`, { cookie });
       buildId = page.status === 200 ? parseBuildId(page.body) : "";
       statuses.push(`html:${page.status}`);
       if (!buildId) continue;
@@ -81,7 +83,7 @@ async function fetchStory(url: URL): Promise<MediahuisStory | null> {
 
     const data = await impersonatedGet(
       `${url.origin}/_next/data/${buildId}${url.pathname}.json`,
-      cookie
+      { cookie }
     );
     statuses.push(`data:${data.status}`);
     if (data.status === 404) buildIds.delete(url.hostname);
@@ -100,39 +102,6 @@ async function fetchStory(url: URL): Promise<MediahuisStory | null> {
 
 function parseBuildId(html: string): string {
   return html.match(/"buildId"\s*:\s*"([\w-]+)"/)?.[1] || "";
-}
-
-async function impersonatedGet(
-  url: string,
-  cookie: string
-): Promise<{ status: number; body: string }> {
-  const proc = Bun.spawn(
-    [
-      CURL_BIN,
-      "-sS",
-      "--max-time",
-      CURL_TIMEOUT_SECONDS,
-      "-b",
-      cookie,
-      "-w",
-      "\n%{http_code}",
-      url,
-    ],
-    { stdout: "pipe", stderr: "pipe" }
-  );
-  const [output, stderr, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  if (exitCode !== 0) {
-    throw new Error(`${CURL_BIN} exited ${exitCode}: ${stderr.trim()}`);
-  }
-  const split = output.lastIndexOf("\n");
-  return {
-    status: Number(output.slice(split + 1)),
-    body: output.slice(0, split),
-  };
 }
 
 type RawElement = {

@@ -33,6 +33,7 @@ import {
 } from "./native-solve-page";
 
 import { handleNextData } from "./next-data";
+import { handlePageMeta } from "./page-meta";
 
 type Session = {
   touchedAt: number;
@@ -179,6 +180,9 @@ const server = Bun.serve({
       }
       if (url.pathname === "/fetch") {
         return cors(await handleFetch(request), request);
+      }
+      if (url.pathname === "/meta") {
+        return cors(await handlePageMeta(request), request);
       }
       if (url.pathname === "/next-data") {
         return cors(await handleNextData(request), request);
