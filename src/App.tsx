@@ -58,6 +58,7 @@ function App() {
           articleHtml={articleHtml}
           nativeArticle={nativeArticle}
           articleLink={articleLink}
+          originalUrl={extractedUrl}
           isPartial={isPartial}
           website={websiteFromUrl(extractedUrl)}
           experience={experience}

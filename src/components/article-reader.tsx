@@ -5,6 +5,7 @@ import { useArchiveLinkInterception } from "@/hooks/useArchiveLinkInterception";
 import { Button } from "@/components/ui/button";
 import { NativeArticleReader } from "@/components/native-article-reader";
 import { PartialSnapshotNotice } from "@/components/partial-snapshot-notice";
+import { ShareButton } from "@/components/share-button";
 import type { NativeArticle } from "@/types/article";
 import type { ReaderExperience } from "@/types/reader-experience";
 
@@ -16,6 +17,8 @@ interface ArticleReaderProps {
   articleHtml: string;
   nativeArticle: NativeArticle | null;
   articleLink: string;
+  /** The publisher URL the reader was opened for; shared as a Payless link. */
+  originalUrl: string;
   /** The snapshot stops after the intro (see `utils/partialSnapshot`). */
   isPartial: boolean;
   /** Publisher domain, for the partial-snapshot explainer. */
@@ -29,6 +32,7 @@ export function ArticleReader({
   articleHtml,
   nativeArticle,
   articleLink,
+  originalUrl,
   isPartial,
   website,
   experience,
@@ -45,7 +49,8 @@ export function ArticleReader({
       <link rel="canonical" href={articleLink} />
       <meta property="og:url" content={articleLink} />
 
-      <div className="mx-auto flex max-w-3xl justify-end px-4 pt-4">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 pt-4">
+        <ShareButton articleUrl={originalUrl} title={nativeArticle?.title} />
         <div
           role="group"
           aria-label={t("reader.experienceToggleLabel")}
